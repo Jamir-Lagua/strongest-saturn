@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    
+        <script>
+            L_NO_TOUCH = false;
+            L_DISABLE_3D = false;
+        </script>
+    
+    <style>html, body {width: 100%;height: 100%;margin: 0;padding: 0;}</style>
+    <style>#map {position:absolute;top:0;bottom:0;right:0;left:0;}</style>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_f502b7edf9ee70ecfcc1f986f2b9372c {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+        
+</head>
+<body>
+    
+    
+<div style="position: fixed; 
+            top: 10px; left: 50px; width: 200px; height: 45px; 
+            background-color: white; border:2px solid grey; z-index:9999; 
+            font-size:16px; font-weight: bold;
+            padding: 10px; border-radius: 5px;">
+    PALAYAN - Rice Field Monitoring
+</div>
+    
+            <div class="folium-map" id="map_f502b7edf9ee70ecfcc1f986f2b9372c" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_f502b7edf9ee70ecfcc1f986f2b9372c = L.map(
+                "map_f502b7edf9ee70ecfcc1f986f2b9372c",
+                {
+                    center: [14.2085, 121.1746],
+                    crs: L.CRS.EPSG3857,
+                    zoom: 10,
+                    zoomControl: true,
+                    preferCanvas: false,
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_fc06873de9b8f7438d7516b60af1c33e = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {"attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors", "detectRetina": false, "maxNativeZoom": 19, "maxZoom": 19, "minZoom": 0, "noWrap": false, "opacity": 1, "subdomains": "abc", "tms": false}
+            );
+        
+    
+            tile_layer_fc06873de9b8f7438d7516b60af1c33e.addTo(map_f502b7edf9ee70ecfcc1f986f2b9372c);
+        
+    
+            var tile_layer_3ba0830a3402d9427d1b65862dac9fa8 = L.tileLayer(
+                "https://earthengine.googleapis.com/v1/projects/palayanproject/maps/025dbe4d86c7fa2a5737d7e89e979bb3-d6380da506a892444e8b075b1e8ef690/tiles/{z}/{x}/{y}",
+                {"attribution": "Google Earth Engine", "detectRetina": false, "maxZoom": 18, "minZoom": 0, "noWrap": false, "opacity": 1, "subdomains": "abc", "tms": false}
+            );
+        
+    
+            tile_layer_3ba0830a3402d9427d1b65862dac9fa8.addTo(map_f502b7edf9ee70ecfcc1f986f2b9372c);
+        
+    
+            var feature_group_99ff74ad20a080c60f0a7891c20252d4 = L.featureGroup(
+                {}
+            );
+        
+    
+            var marker_96dcaebae03b0225ec27abb0eedf9971 = L.marker(
+                [14.2085, 121.1746],
+                {}
+            ).addTo(feature_group_99ff74ad20a080c60f0a7891c20252d4);
+        
+    
+            var icon_fc1134509e4e58ad100365e83830cb8b = L.AwesomeMarkers.icon(
+                {"extraClasses": "fa-rotate-0", "icon": "sun", "iconColor": "white", "markerColor": "blue", "prefix": "glyphicon"}
+            );
+            marker_96dcaebae03b0225ec27abb0eedf9971.setIcon(icon_fc1134509e4e58ad100365e83830cb8b);
+        
+    
+        var popup_fed33a8d5ba2204ca09d2b15857d2b6a = L.popup({"maxWidth": 320});
+
+        
+            
+                var i_frame_391f37c8180011af1f34c3a715669e5a = $(`<iframe src="data:text/html;charset=utf-8;base64,CiAgICAKICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSd3aWR0aDogMzAwcHg7IGZvbnQtZmFtaWx5OiBBcmlhbCwgc2Fucy1zZXJpZjsnPgogICAgICAgICAgICAgICAgICAgICAgICA8aDMgc3R5bGU9J2NvbG9yOiAjMmMzZTUwOyBtYXJnaW4tYm90dG9tOiAxMHB4Oyc+TGFndW5hPC9oMz4KICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT0nZGlzcGxheTogZmxleDsgbWFyZ2luLWJvdHRvbTogMTBweDsnPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT0nZmxleDogMTsnPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9J2ZvbnQtc2l6ZTogMjRweDsgZm9udC13ZWlnaHQ6IGJvbGQ7Jz4yOS4xwrBDPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdj5TdW5ueTwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSdtYXJnaW4tYm90dG9tOiAxMHB4OyBwYWRkaW5nOiAxMHB4OyBiYWNrZ3JvdW5kLWNvbG9yOiAjZjhmOWZhOyBib3JkZXItcmFkaXVzOiA1cHg7Jz4KICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXY+PHN0cm9uZz5IdW1pZGl0eTo8L3N0cm9uZz4gNzklPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2PjxzdHJvbmc+V2luZDo8L3N0cm9uZz4gMTAuNCBrcGggRVNFPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2PjxzdHJvbmc+UmFpbmZhbGw6PC9zdHJvbmc+IDAuMjEgbW08L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9J21heC1oZWlnaHQ6IDE1MHB4OyBvdmVyZmxvdy15OiBhdXRvOyc+PGg0PjMtRGF5IEZvcmVjYXN0OjwvaDQ+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSdtYXJnaW4tYm90dG9tOiA4cHg7IGJvcmRlci1ib3R0b206IDFweCBzb2xpZCAjZWVlOyBwYWRkaW5nLWJvdHRvbTogNXB4Oyc+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPHN0cm9uZz4yMDI1LTA0LTA2PC9zdHJvbmc+OiBQYXRjaHkgcmFpbiBuZWFyYnk8YnI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgVGVtcDogMjQuMsKwQyAtIDMyLjHCsEM8YnI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgUmFpbiBjaGFuY2U6IDg5JQogICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT0nbWFyZ2luLWJvdHRvbTogOHB4OyBib3JkZXItYm90dG9tOiAxcHggc29saWQgI2VlZTsgcGFkZGluZy1ib3R0b206IDVweDsnPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxzdHJvbmc+MjAyNS0wNC0wNzwvc3Ryb25nPjogU3Vubnk8YnI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgVGVtcDogMjQuNMKwQyAtIDMzLjLCsEM8YnI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgUmFpbiBjaGFuY2U6IDAlCiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSdtYXJnaW4tYm90dG9tOiA4cHg7IGJvcmRlci1ib3R0b206IDFweCBzb2xpZCAjZWVlOyBwYWRkaW5nLWJvdHRvbTogNXB4Oyc+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPHN0cm9uZz4yMDI1LTA0LTA4PC9zdHJvbmc+OiBTdW5ueTxicj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBUZW1wOiAyNC41wrBDIC0gMzMuNcKwQzxicj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBSYWluIGNoYW5jZTogMCUKICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgIA==" width="320" style="border:none !important;" height="350"></iframe>`)[0];
+                popup_fed33a8d5ba2204ca09d2b15857d2b6a.setContent(i_frame_391f37c8180011af1f34c3a715669e5a);
+            
+        
+
+        marker_96dcaebae03b0225ec27abb0eedf9971.bindPopup(popup_fed33a8d5ba2204ca09d2b15857d2b6a)
+        ;
+
+        
+    
+    
+            marker_96dcaebae03b0225ec27abb0eedf9971.bindTooltip(
+                `<div>
+                     Laguna: 29.1°C, Sunny
+                 </div>`,
+                {"sticky": true}
+            );
+        
+    
+            var marker_db2ecefe80bcbd44100ca1a642e7a71b = L.marker(
+                [14.2815, 121.4161],
+                {}
+            ).addTo(feature_group_99ff74ad20a080c60f0a7891c20252d4);
+        
+    
+            var icon_633db41cd23f0ab0ae1f9fd2d0ff12d9 = L.AwesomeMarkers.icon(
+                {"extraClasses": "fa-rotate-0", "icon": "rain", "iconColor": "white", "markerColor": "blue", "prefix": "glyphicon"}
+            );
+            marker_db2ecefe80bcbd44100ca1a642e7a71b.setIcon(icon_633db41cd23f0ab0ae1f9fd2d0ff12d9);
+        
+    
+        var popup_4f04c08cfc75eb3a4e622c1998135124 = L.popup({"maxWidth": 320});
+
+        
+            
+                var i_frame_3def5ad4a809d6569a0465930e53bf42 = $(`<iframe src="data:text/html;charset=utf-8;base64,CiAgICAKICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSd3aWR0aDogMzAwcHg7IGZvbnQtZmFtaWx5OiBBcmlhbCwgc2Fucy1zZXJpZjsnPgogICAgICAgICAgICAgICAgICAgICAgICA8aDMgc3R5bGU9J2NvbG9yOiAjMmMzZTUwOyBtYXJnaW4tYm90dG9tOiAxMHB4Oyc+U2FudGEgQ3J1ejwvaDM+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9J2Rpc3BsYXk6IGZsZXg7IG1hcmdpbi1ib3R0b206IDEwcHg7Jz4KICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9J2ZsZXg6IDE7Jz4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSdmb250LXNpemU6IDI0cHg7IGZvbnQtd2VpZ2h0OiBib2xkOyc+MjkuMcKwQzwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXY+UGF0Y2h5IHJhaW4gbmVhcmJ5PC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9J21hcmdpbi1ib3R0b206IDEwcHg7IHBhZGRpbmc6IDEwcHg7IGJhY2tncm91bmQtY29sb3I6ICNmOGY5ZmE7IGJvcmRlci1yYWRpdXM6IDVweDsnPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdj48c3Ryb25nPkh1bWlkaXR5Ojwvc3Ryb25nPiA3OSU8L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXY+PHN0cm9uZz5XaW5kOjwvc3Ryb25nPiA5LjQga3BoIEU8L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXY+PHN0cm9uZz5SYWluZmFsbDo8L3N0cm9uZz4gMC4xMSBtbTwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT0nbWF4LWhlaWdodDogMTUwcHg7IG92ZXJmbG93LXk6IGF1dG87Jz48aDQ+My1EYXkgRm9yZWNhc3Q6PC9oND4KICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9J21hcmdpbi1ib3R0b206IDhweDsgYm9yZGVyLWJvdHRvbTogMXB4IHNvbGlkICNlZWU7IHBhZGRpbmctYm90dG9tOiA1cHg7Jz4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8c3Ryb25nPjIwMjUtMDQtMDY8L3N0cm9uZz46IFBhdGNoeSByYWluIG5lYXJieTxicj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBUZW1wOiAyMy42wrBDIC0gMzIuNcKwQzxicj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBSYWluIGNoYW5jZTogODclCiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSdtYXJnaW4tYm90dG9tOiA4cHg7IGJvcmRlci1ib3R0b206IDFweCBzb2xpZCAjZWVlOyBwYWRkaW5nLWJvdHRvbTogNXB4Oyc+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPHN0cm9uZz4yMDI1LTA0LTA3PC9zdHJvbmc+OiBQYXRjaHkgcmFpbiBuZWFyYnk8YnI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgVGVtcDogMjMuOMKwQyAtIDMyLjLCsEM8YnI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgUmFpbiBjaGFuY2U6IDg5JQogICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT0nbWFyZ2luLWJvdHRvbTogOHB4OyBib3JkZXItYm90dG9tOiAxcHggc29saWQgI2VlZTsgcGFkZGluZy1ib3R0b206IDVweDsnPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxzdHJvbmc+MjAyNS0wNC0wODwvc3Ryb25nPjogUGF0Y2h5IHJhaW4gbmVhcmJ5PGJyPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFRlbXA6IDI0LjLCsEMgLSAzMi42wrBDPGJyPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFJhaW4gY2hhbmNlOiA4OSUKICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgIA==" width="320" style="border:none !important;" height="350"></iframe>`)[0];
+                popup_4f04c08cfc75eb3a4e622c1998135124.setContent(i_frame_3def5ad4a809d6569a0465930e53bf42);
+            
+        
+
+        marker_db2ecefe80bcbd44100ca1a642e7a71b.bindPopup(popup_4f04c08cfc75eb3a4e622c1998135124)
+        ;
+
+        
+    
+    
+            marker_db2ecefe80bcbd44100ca1a642e7a71b.bindTooltip(
+                `<div>
+                     Santa Cruz: 29.1°C, Patchy rain nearby
+                 </div>`,
+                {"sticky": true}
+            );
+        
+    
+            var marker_28bac6c1ba8ad9474974a8ca6c663319 = L.marker(
+                [14.2131, 121.1651],
+                {}
+            ).addTo(feature_group_99ff74ad20a080c60f0a7891c20252d4);
+        
+    
+            var icon_d5fc1c371cc6434135a1759a82342645 = L.AwesomeMarkers.icon(
+                {"extraClasses": "fa-rotate-0", "icon": "sun", "iconColor": "white", "markerColor": "blue", "prefix": "glyphicon"}
+            );
+            marker_28bac6c1ba8ad9474974a8ca6c663319.setIcon(icon_d5fc1c371cc6434135a1759a82342645);
+        
+    
+        var popup_7f65127c200686560e5c0dfcab42cc85 = L.popup({"maxWidth": 320});
+
+        
+            
+                var i_frame_2a66390f0c012bbf473ceaa858d54136 = $(`<iframe src="data:text/html;charset=utf-8;base64,CiAgICAKICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSd3aWR0aDogMzAwcHg7IGZvbnQtZmFtaWx5OiBBcmlhbCwgc2Fucy1zZXJpZjsnPgogICAgICAgICAgICAgICAgICAgICAgICA8aDMgc3R5bGU9J2NvbG9yOiAjMmMzZTUwOyBtYXJnaW4tYm90dG9tOiAxMHB4Oyc+Q2FsYW1iYTwvaDM+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9J2Rpc3BsYXk6IGZsZXg7IG1hcmdpbi1ib3R0b206IDEwcHg7Jz4KICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9J2ZsZXg6IDE7Jz4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSdmb250LXNpemU6IDI0cHg7IGZvbnQtd2VpZ2h0OiBib2xkOyc+MjkuMcKwQzwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXY+U3Vubnk8L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT0nbWFyZ2luLWJvdHRvbTogMTBweDsgcGFkZGluZzogMTBweDsgYmFja2dyb3VuZC1jb2xvcjogI2Y4ZjlmYTsgYm9yZGVyLXJhZGl1czogNXB4Oyc+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2PjxzdHJvbmc+SHVtaWRpdHk6PC9zdHJvbmc+IDc5JTwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdj48c3Ryb25nPldpbmQ6PC9zdHJvbmc+IDEwLjQga3BoIEVTRTwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdj48c3Ryb25nPlJhaW5mYWxsOjwvc3Ryb25nPiAwLjIxIG1tPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSdtYXgtaGVpZ2h0OiAxNTBweDsgb3ZlcmZsb3cteTogYXV0bzsnPjxoND4zLURheSBGb3JlY2FzdDo8L2g0PgogICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT0nbWFyZ2luLWJvdHRvbTogOHB4OyBib3JkZXItYm90dG9tOiAxcHggc29saWQgI2VlZTsgcGFkZGluZy1ib3R0b206IDVweDsnPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxzdHJvbmc+MjAyNS0wNC0wNjwvc3Ryb25nPjogUGF0Y2h5IHJhaW4gbmVhcmJ5PGJyPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFRlbXA6IDI0LjLCsEMgLSAzMi4xwrBDPGJyPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFJhaW4gY2hhbmNlOiA4OSUKICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9J21hcmdpbi1ib3R0b206IDhweDsgYm9yZGVyLWJvdHRvbTogMXB4IHNvbGlkICNlZWU7IHBhZGRpbmctYm90dG9tOiA1cHg7Jz4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8c3Ryb25nPjIwMjUtMDQtMDc8L3N0cm9uZz46IFN1bm55PGJyPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFRlbXA6IDI0LjTCsEMgLSAzMy4ywrBDPGJyPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFJhaW4gY2hhbmNlOiAwJQogICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT0nbWFyZ2luLWJvdHRvbTogOHB4OyBib3JkZXItYm90dG9tOiAxcHggc29saWQgI2VlZTsgcGFkZGluZy1ib3R0b206IDVweDsnPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxzdHJvbmc+MjAyNS0wNC0wODwvc3Ryb25nPjogU3Vubnk8YnI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgVGVtcDogMjQuNcKwQyAtIDMzLjXCsEM8YnI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgUmFpbiBjaGFuY2U6IDAlCiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICA=" width="320" style="border:none !important;" height="350"></iframe>`)[0];
+                popup_7f65127c200686560e5c0dfcab42cc85.setContent(i_frame_2a66390f0c012bbf473ceaa858d54136);
+            
+        
+
+        marker_28bac6c1ba8ad9474974a8ca6c663319.bindPopup(popup_7f65127c200686560e5c0dfcab42cc85)
+        ;
+
+        
+    
+    
+            marker_28bac6c1ba8ad9474974a8ca6c663319.bindTooltip(
+                `<div>
+                     Calamba: 29.1°C, Sunny
+                 </div>`,
+                {"sticky": true}
+            );
+        
+    
+            var marker_254e6f5cefa2d2e7e22b28d2821900f9 = L.marker(
+                [14.0799, 121.3257],
+                {}
+            ).addTo(feature_group_99ff74ad20a080c60f0a7891c20252d4);
+        
+    
+            var icon_fcfef8927fc4f1c7fdff1d0267ebe389 = L.AwesomeMarkers.icon(
+                {"extraClasses": "fa-rotate-0", "icon": "sun", "iconColor": "white", "markerColor": "blue", "prefix": "glyphicon"}
+            );
+            marker_254e6f5cefa2d2e7e22b28d2821900f9.setIcon(icon_fcfef8927fc4f1c7fdff1d0267ebe389);
+        
+    
+        var popup_40a66b19fb8f64be05cc302712eeceb7 = L.popup({"maxWidth": 320});
+
+        
+            
+                var i_frame_4cbb0124c2b1a83bb6bfd2a688d28775 = $(`<iframe src="data:text/html;charset=utf-8;base64,CiAgICAKICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSd3aWR0aDogMzAwcHg7IGZvbnQtZmFtaWx5OiBBcmlhbCwgc2Fucy1zZXJpZjsnPgogICAgICAgICAgICAgICAgICAgICAgICA8aDMgc3R5bGU9J2NvbG9yOiAjMmMzZTUwOyBtYXJnaW4tYm90dG9tOiAxMHB4Oyc+U2FuIFBhYmxvPC9oMz4KICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT0nZGlzcGxheTogZmxleDsgbWFyZ2luLWJvdHRvbTogMTBweDsnPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT0nZmxleDogMTsnPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9J2ZvbnQtc2l6ZTogMjRweDsgZm9udC13ZWlnaHQ6IGJvbGQ7Jz4yOS4xwrBDPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdj5TdW5ueTwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSdtYXJnaW4tYm90dG9tOiAxMHB4OyBwYWRkaW5nOiAxMHB4OyBiYWNrZ3JvdW5kLWNvbG9yOiAjZjhmOWZhOyBib3JkZXItcmFkaXVzOiA1cHg7Jz4KICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXY+PHN0cm9uZz5IdW1pZGl0eTo8L3N0cm9uZz4gNzklPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2PjxzdHJvbmc+V2luZDo8L3N0cm9uZz4gOS4wIGtwaCBFU0U8L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXY+PHN0cm9uZz5SYWluZmFsbDo8L3N0cm9uZz4gMC4yMSBtbTwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT0nbWF4LWhlaWdodDogMTUwcHg7IG92ZXJmbG93LXk6IGF1dG87Jz48aDQ+My1EYXkgRm9yZWNhc3Q6PC9oND4KICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9J21hcmdpbi1ib3R0b206IDhweDsgYm9yZGVyLWJvdHRvbTogMXB4IHNvbGlkICNlZWU7IHBhZGRpbmctYm90dG9tOiA1cHg7Jz4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8c3Ryb25nPjIwMjUtMDQtMDY8L3N0cm9uZz46IFBhdGNoeSByYWluIG5lYXJieTxicj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBUZW1wOiAyNC4xwrBDIC0gMzIuMcKwQzxicj4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBSYWluIGNoYW5jZTogODklCiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSdtYXJnaW4tYm90dG9tOiA4cHg7IGJvcmRlci1ib3R0b206IDFweCBzb2xpZCAjZWVlOyBwYWRkaW5nLWJvdHRvbTogNXB4Oyc+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPHN0cm9uZz4yMDI1LTA0LTA3PC9zdHJvbmc+OiBQYXRjaHkgcmFpbiBuZWFyYnk8YnI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgVGVtcDogMjQuNMKwQyAtIDMyLjjCsEM8YnI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgUmFpbiBjaGFuY2U6IDg5JQogICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBzdHlsZT0nbWFyZ2luLWJvdHRvbTogOHB4OyBib3JkZXItYm90dG9tOiAxcHggc29saWQgI2VlZTsgcGFkZGluZy1ib3R0b206IDVweDsnPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxzdHJvbmc+MjAyNS0wNC0wODwvc3Ryb25nPjogU3Vubnk8YnI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgVGVtcDogMjQuNcKwQyAtIDMzLjPCsEM8YnI+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgUmFpbiBjaGFuY2U6IDAlCiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICA=" width="320" style="border:none !important;" height="350"></iframe>`)[0];
+                popup_40a66b19fb8f64be05cc302712eeceb7.setContent(i_frame_4cbb0124c2b1a83bb6bfd2a688d28775);
+            
+        
+
+        marker_254e6f5cefa2d2e7e22b28d2821900f9.bindPopup(popup_40a66b19fb8f64be05cc302712eeceb7)
+        ;
+
+        
+    
+    
+            marker_254e6f5cefa2d2e7e22b28d2821900f9.bindTooltip(
+                `<div>
+                     San Pablo: 29.1°C, Sunny
+                 </div>`,
+                {"sticky": true}
+            );
+        
+    
+            feature_group_99ff74ad20a080c60f0a7891c20252d4.addTo(map_f502b7edf9ee70ecfcc1f986f2b9372c);
+        
+    
+            var layer_control_db406676f51e7672d123eeefbfd31423_layers = {
+                base_layers : {
+                    "openstreetmap" : tile_layer_fc06873de9b8f7438d7516b60af1c33e,
+                },
+                overlays :  {
+                    "NDVI Vegetation Health" : tile_layer_3ba0830a3402d9427d1b65862dac9fa8,
+                    "Weather Data" : feature_group_99ff74ad20a080c60f0a7891c20252d4,
+                },
+            };
+            let layer_control_db406676f51e7672d123eeefbfd31423 = L.control.layers(
+                layer_control_db406676f51e7672d123eeefbfd31423_layers.base_layers,
+                layer_control_db406676f51e7672d123eeefbfd31423_layers.overlays,
+                {"autoZIndex": true, "collapsed": true, "position": "topright"}
+            ).addTo(map_f502b7edf9ee70ecfcc1f986f2b9372c);
+
+        
+</script>
+</html>

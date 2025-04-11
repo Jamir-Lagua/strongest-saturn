@@ -1,0 +1,56 @@
+/* filepath: c:\Users\spade\Desktop\strong-saturn\src\styles\global.css */
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+/* Custom styles for dark mode */
+body.dark {
+  background-color: #1a202c; /* Example dark background color */
+  color: #a8abad; /* Example dark text color */
+}
+
+/* General body styling */
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* Custom button hover effect */
+.btn-success:hover {
+  background-color: #218838; /* Darker green for hover effect */
+}
+/* Add these styles to your global.css file */
+
+/* Weather forecast card styles */
+.forecast-card {
+    transition: transform 0.2s;
+    min-height: 220px;
+}
+
+.forecast-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.weather-icon {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Risk assessment styles */
+.alert-success {
+    border-left: 4px solid #28a745;
+}
+
+.alert-primary {
+    border-left: 4px solid #007bff;
+}
+
+.alert-warning {
+    border-left: 4px solid #ffc107;
+}
+
+.alert-danger {
+    border-left: 4px solid #dc3545;
+}

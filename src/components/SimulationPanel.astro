@@ -1,0 +1,122 @@
+<div id="simulation-section" class="container py-5">
+    <h2 class="text-center text-success mb-4">AI-Powered Crop Loss Prediction</h2>
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Model-Driven Monte Carlo Simulation</h5>
+                    <p>This simulation integrates our Random Forest model trained on 12 years of Laguna climate and rice production data to predict potential crop losses under various conditions.</p>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="rainfall-input" class="form-label">Rainfall (mm/month)</label>
+                                <input type="range" class="form-range" id="rainfall-input" min="0" max="800" value="200">
+                                <div class="d-flex justify-content-between">
+                                    <small>Low (0mm)</small>
+                                    <small id="rainfall-value">200mm</small>
+                                    <small>High (800mm)</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="temp-input" class="form-label">Avg. Temperature (°C)</label>
+                                <input type="range" class="form-range" id="temp-input" min="24" max="35" value="28">
+                                <div class="d-flex justify-content-between">
+                                    <small>Cool (24°C)</small>
+                                    <small id="temp-value">28°C</small>
+                                    <small>Hot (35°C)</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="humidity-input" class="form-label">Relative Humidity (%)</label>
+                                <input type="range" class="form-range" id="humidity-input" min="60" max="95" value="75">
+                                <div class="d-flex justify-content-between">
+                                    <small>Dry (60%)</small>
+                                    <small id="humidity-value">75%</small>
+                                    <small>Humid (95%)</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="season-input" class="form-label">Growing Season</label>
+                                <select class="form-select" id="season-input">
+                                    <option value="wet">Wet Season (Jun-Nov)</option>
+                                    <option value="dry">Dry Season (Dec-May)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                        <button id="use-current-weather" class="btn btn-outline-primary me-md-2">
+                            <i class="fas fa-cloud me-2"></i>Use Current Weather
+                        </button>
+                        <button id="run-simulation" class="btn btn-success">
+                            <i class="fas fa-play me-2"></i>Run Simulation
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Model Insights</h5>
+                    <p>Our Random Forest model identified these key factors influencing crop losses in Laguna:</p>
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Rainfall
+                                    <span class="badge bg-success rounded-pill">25.4%</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Temperature
+                                    <span class="badge bg-success rounded-pill">22.8%</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Growing Season
+                                    <span class="badge bg-success rounded-pill">19.5%</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Humidity
+                                    <span class="badge bg-success rounded-pill">14.2%</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <canvas id="featureImportanceChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="my-0">Crop Loss Analysis</h5>
+                </div>
+                <div id="simulation-results" class="card-body" style="overflow-y: auto; max-height: 600px;">
+                    <div class="text-center py-5">
+                        <p class="text-muted">Adjust parameters and click "Run Simulation" to see crop loss predictions.</p>
+                        <i class="fas fa-seedling fa-3x text-success opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-4 text-center">
+            <p>Want to train your own model with custom parameters?</p>
+            <a href="/training" class="btn btn-outline-success">
+                <i class="fas fa-cogs me-2"></i>Go to Model Training
+            </a>
+        </div>
+    </div>
+</div>
