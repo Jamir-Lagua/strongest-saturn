@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     
     // API setup
-    const apiKey = '66b6707a3e7c479990155255250104';
+    const apiKey = '8b16dc849cd74aa191772208252504';
     const location = { lat: 14.2085, lng: 121.1746, name: 'Laguna' };
     window.currentWeatherData = null;
 

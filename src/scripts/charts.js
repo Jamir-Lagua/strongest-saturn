@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initializeProductionChart();
     initializeImportChart();
-    initializeFeatureImportanceChart();
+    initializeFeatureImportanceCharts();
     
     // Initialize the rice production trend chart
     function initializeProductionChart() {
@@ -101,45 +101,86 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     
-    // Initialize the feature importance chart
-    function initializeFeatureImportanceChart() {
-        const chartElement = document.getElementById('featureImportanceChart');
-        if (!chartElement) return;
-        
-        const ctx = chartElement.getContext('2d');
-        if (!ctx) return;
-        
-        new Chart(ctx, {
-            type: 'radar',
-            data: {
-                labels: ['Rainfall', 'Temperature', 'Growing Season', 'Humidity', 'Wind', 'Elevation', 'Heat Stress'],
-                datasets: [{
-                    label: 'Feature Importance',
-                    data: [25.4, 22.8, 19.5, 14.2, 8.1, 6.3, 3.7],
-                    backgroundColor: 'rgba(40, 167, 69, 0.2)',
-                    borderColor: 'rgba(40, 167, 69, 0.8)',
-                    pointBackgroundColor: 'rgba(40, 167, 69, 1)',
-                    pointBorderColor: '#fff',
-                    pointHoverBackgroundColor: '#fff',
-                    pointHoverBorderColor: 'rgba(40, 167, 69, 1)'
-                }]
-            },
-            options: {
-                elements: {
-                    line: {
-                        borderWidth: 3
-                    }
-                },
-                scales: {
-                    r: {
-                        angleLines: {
-                            display: true
+    // Initialize both feature importance charts
+    function initializeFeatureImportanceCharts() {
+        // First chart - in RiceSupplyData
+        const chartSupplyElement = document.getElementById('featureImportanceChartSupply');
+        if (chartSupplyElement) {
+            const ctxSupply = chartSupplyElement.getContext('2d');
+            if (ctxSupply) {
+                new Chart(ctxSupply, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Rainfall', 'Temperature', 'Growing Season', 'Humidity', 'Wind', 'Elevation', 'Heat Stress'],
+                        datasets: [{
+                            label: 'Feature Importance',
+                            data: [25.4, 22.8, 19.5, 14.2, 8.1, 6.3, 3.7],
+                            backgroundColor: 'rgba(40, 167, 69, 0.2)',
+                            borderColor: 'rgba(40, 167, 69, 0.8)',
+                            pointBackgroundColor: 'rgba(40, 167, 69, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(40, 167, 69, 1)'
+                        }]
+                    },
+                    options: {
+                        elements: {
+                            line: {
+                                borderWidth: 3
+                            }
                         },
-                        suggestedMin: 0,
-                        suggestedMax: 30
+                        scales: {
+                            r: {
+                                angleLines: {
+                                    display: true
+                                },
+                                suggestedMin: 0,
+                                suggestedMax: 30
+                            }
+                        }
                     }
-                }
+                });
             }
-        });
+        }
+
+        // Second chart - in SimulationPanel
+        const chartSimulationElement = document.getElementById('featureImportanceChartSimulation');
+        if (chartSimulationElement) {
+            const ctxSimulation = chartSimulationElement.getContext('2d');
+            if (ctxSimulation) {
+                new Chart(ctxSimulation, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Rainfall', 'Temperature', 'Growing Season', 'Humidity', 'Wind', 'Elevation', 'Heat Stress'],
+                        datasets: [{
+                            label: 'Feature Importance',
+                            data: [25.4, 22.8, 19.5, 14.2, 8.1, 6.3, 3.7],
+                            backgroundColor: 'rgba(40, 167, 69, 0.2)',
+                            borderColor: 'rgba(40, 167, 69, 0.8)',
+                            pointBackgroundColor: 'rgba(40, 167, 69, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(40, 167, 69, 1)'
+                        }]
+                    },
+                    options: {
+                        elements: {
+                            line: {
+                                borderWidth: 3
+                            }
+                        },
+                        scales: {
+                            r: {
+                                angleLines: {
+                                    display: true
+                                },
+                                suggestedMin: 0,
+                                suggestedMax: 30
+                            }
+                        }
+                    }
+                });
+            }
+        }
     }
 });

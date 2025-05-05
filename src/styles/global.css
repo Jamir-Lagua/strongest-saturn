@@ -1,56 +1,344 @@
-/* filepath: c:\Users\spade\Desktop\strong-saturn\src\styles\global.css */
 @import 'bootstrap/dist/css/bootstrap.min.css';
 
-/* Custom styles for dark mode */
-body.dark {
-  background-color: #1a202c; /* Example dark background color */
-  color: #a8abad; /* Example dark text color */
+:root {
+  /* Light theme (default) */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8f9fa;
+  --bg-card: #ffffff;
+  --text-primary: #212529;
+  --text-secondary: #6c757d;
+  --text-muted: #6c757d;
+  --border-color: #dee2e6;
+  --card-shadow: 0 .125rem .25rem rgba(0,0,0,.075);
+  --success: #28a745;
+  --primary: #007bff;
+  --warning: #ffc107;
+  --danger: #dc3545;
+  --info: #17a2b8;
+  
+  /* Theme transition */
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* General body styling */
+/* Dark theme classes */
+.dark-theme {
+  --bg-primary: #121212;
+  --bg-secondary: #1e1e1e;
+  --bg-card: #232323;
+  --text-primary: #f0f0f0;
+  --text-secondary: #adb5bd;
+  --text-muted: #888;
+  --border-color: #343a40;
+  --card-shadow: 0 .125rem .25rem rgba(0,0,0,.2);
+  
+  /* Keep your brand colors but adjust for dark mode */
+  --success: #2dd259;
+  --primary: #3a8eff;
+  --warning: #ffce3a;
+  --danger: #ff4d6d;
+  --info: #3ccfda;
+}
+
+/* Apply the variables */
 body {
   font-family: Arial, sans-serif;
   margin: 0;
   padding: 0;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* General styling with variables */
+.bg-light {
+  background-color: var(--bg-secondary) !important;
+}
+
+.text-muted {
+  color: var(--text-muted) !important;
+}
+
+.card {
+  background-color: var(--bg-card);
+  border-color: var(--border-color);
+  box-shadow: var(--card-shadow);
+}
+
+.card-header {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-color);
+}
+
+.card-footer {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-color);
 }
 
 /* Custom button hover effect */
 .btn-success:hover {
   background-color: #218838; /* Darker green for hover effect */
 }
-/* Add these styles to your global.css file */
 
 /* Weather forecast card styles */
 .forecast-card {
-    transition: transform 0.2s;
-    min-height: 220px;
+  transition: transform 0.2s;
+  min-height: 220px;
+  background-color: var(--bg-card);
+  color: var(--text-primary);
 }
 
 .forecast-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transform: translateY(-5px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .weather-icon {
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Risk assessment styles */
 .alert-success {
-    border-left: 4px solid #28a745;
+  border-left: 4px solid var(--success);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
 }
 
 .alert-primary {
-    border-left: 4px solid #007bff;
+  border-left: 4px solid var(--primary);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
 }
 
 .alert-warning {
-    border-left: 4px solid #ffc107;
+  border-left: 4px solid var(--warning);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
 }
 
 .alert-danger {
-    border-left: 4px solid #dc3545;
+  border-left: 4px solid var(--danger);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
 }
+
+/* Additional dark mode specific styles */
+.dark-theme .navbar {
+  background-color: var(--bg-card);
+}
+
+.dark-theme .navbar-light .navbar-brand,
+.dark-theme .navbar-light .navbar-nav .nav-link {
+  color: var(--text-primary);
+}
+
+.dark-theme .dropdown-menu {
+  background-color: var(--bg-card);
+  border-color: var(--border-color);
+}
+
+.dark-theme .dropdown-item {
+  color: var(--text-primary);
+}
+
+.dark-theme .dropdown-item:hover {
+  background-color: var(--bg-secondary);
+}
+
+.dark-theme .list-group-item {
+  background-color: var(--bg-card);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.dark-theme .form-control,
+.dark-theme .form-select,
+.dark-theme .form-range {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.dark-theme .table {
+  color: var(--text-primary);
+}
+
+.dark-theme .table-striped > tbody > tr:nth-of-type(odd) {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Fix for border styles */
+.dark-theme .border,
+.dark-theme .border-top,
+.dark-theme .border-end,
+.dark-theme .border-bottom,
+.dark-theme .border-start {
+  border-color: var(--border-color) !important;
+}
+
+/* Modal styling for dark theme */
+.dark-theme .modal-content {
+  background-color: var(--bg-card);
+  border-color: var(--border-color);
+}
+
+.dark-theme .modal-header,
+.dark-theme .modal-footer {
+  border-color: var(--border-color);
+}
+
+/* Chart canvas background fix */
+.dark-theme canvas {
+  background-color: var(--bg-card);
+}
+
+/* Simulation results style fix */
+.dark-theme #simulation-results {
+  color: var(--text-primary);
+}
+
+/* Badge color fixes */
+.dark-theme .badge.bg-success {
+  background-color: var(--success) !important;
+}
+
+.dark-theme .badge.bg-primary {
+  background-color: var(--primary) !important;
+}
+
+.dark-theme .badge.bg-warning {
+  background-color: var(--warning) !important;
+  color: #212529;
+}
+
+.dark-theme .badge.bg-danger {
+  background-color: var(--danger) !important;
+}
+
+/* Dark theme toggle button styles */
+#theme-toggle {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dark-theme #theme-toggle {
+  color: var(--text-primary);
+}
+
+/* Icon styles */
+.dark-icon, .light-icon {
+  font-size: 1.2rem;
+}
+
+.dark-theme {
+    /* General text fixes */
+    --bs-body-color: var(--text-primary);
+    --bs-body-bg: var(--bg-primary);
+  }
+  
+  /* Fix form inputs and text */
+  .dark-theme input, 
+  .dark-theme textarea, 
+  .dark-theme select,
+  .dark-theme .form-label,
+  .dark-theme label,
+  .dark-theme .form-text,
+  .dark-theme .form-check-label {
+    color: var(--text-primary) !important;
+  }
+  
+  /* Fix for specific Bootstrap components */
+  .dark-theme .card-title,
+  .dark-theme .card-subtitle,
+  .dark-theme .card-text,
+  .dark-theme .navbar-brand,
+  .dark-theme .nav-link,
+  .dark-theme h1, 
+  .dark-theme h2, 
+  .dark-theme h3, 
+  .dark-theme h4, 
+  .dark-theme h5, 
+  .dark-theme h6,
+  .dark-theme p,
+  .dark-theme li,
+  .dark-theme .alert,
+  .dark-theme small {
+    color: var(--text-primary) !important;
+  }
+  
+  /* Fix for specific colored text in dark mode */
+  .dark-theme .text-dark {
+    color: var(--text-primary) !important;
+  }
+  
+  /* Fix for tables */
+  .dark-theme table,
+  .dark-theme th,
+  .dark-theme td {
+    color: var(--text-primary);
+  }
+  
+  /* Fix for list-group items */
+  .dark-theme .list-group-item-action {
+    color: var(--text-primary);
+  }
+  
+  /* Fix for simulation specific elements */
+  .dark-theme #simulation-results p,
+  .dark-theme #simulation-results div,
+  .dark-theme #simulation-results li,
+  .dark-theme #simulation-results h5,
+  .dark-theme #simulation-results h6 {
+    color: var(--text-primary) !important;
+  }
+  
+  /* Ensure all alerts have proper text color */
+  .dark-theme .alert {
+    background-color: var(--bg-card);
+    border-color: var(--border-color);
+  }
+  
+  .dark-theme .alert-success,
+  .dark-theme .alert-primary,
+  .dark-theme .alert-warning,
+  .dark-theme .alert-danger,
+  .dark-theme .alert-info {
+    color: var(--text-primary) !important;
+  }
+  
+  /* Fix for Bootstrap toast messages */
+  .dark-theme .toast {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+  }
+  
+  /* Fix for modal dialogs */
+  .dark-theme .modal-title {
+    color: var(--text-primary);
+  }
+  
+  /* Fix for buttons with text-dark class */
+  .dark-theme .btn-outline-dark {
+    color: var(--text-primary);
+    border-color: var(--text-primary);
+  }
+  
+  /* Fix for navbar-dark override */
+  .dark-theme .navbar-dark .navbar-brand,
+  .dark-theme .navbar-dark .navbar-nav .nav-link {
+    color: var(--text-primary) !important;
+  }
+  
+  /* Fix for code snippets or pre tags */
+  .dark-theme code, 
+  .dark-theme pre {
+    color: var(--info);
+    background-color: var(--bg-secondary);
+  }

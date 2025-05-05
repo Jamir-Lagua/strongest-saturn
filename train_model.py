@@ -8,6 +8,8 @@ from sklearn.preprocessing import MinMaxScaler
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 import joblib
+import geopandas as gpd
+from sklearn.preprocessing import OneHotEncoder
 
 def log_message(message, web_mode=False):
     """Print a log message that can be parsed by the web interface"""
@@ -26,6 +28,66 @@ def complete_training(model_path, accuracy, web_mode=False):
     if web_mode:
         print(f"COMPLETE:{model_path}:{accuracy}", flush=True)
 
+def add_farm_location_features(df, farm_data_path, web_mode=False):
+    """
+    Enhance training data with farm location features
+    """
+    try:
+        log_message(f"Loading farm location data from {farm_data_path}...", web_mode)
+        # Load enhanced farm data
+        farms = gpd.read_file(farm_data_path)
+        
+        # Add soil type features (one-hot encoded)
+        log_message("Encoding soil type features...", web_mode)
+        soil_encoder = OneHotEncoder(sparse_output=False)
+        soil_encoded = soil_encoder.fit_transform(farms[['soil_type']])
+        soil_features = pd.DataFrame(
+            soil_encoded, 
+            columns=[f'SOIL_{x}' for x in soil_encoder.categories_[0]]
+        )
+        
+        # Add NDVI as a feature
+        ndvi_features = pd.DataFrame({'NDVI': farms['ndvi']})
+        
+        # Add farm size as a feature
+        size_features = pd.DataFrame({'FARM_SIZE': farms['estimated_hectares']})
+        
+        # Get location features (could be improved with agricultural zones)
+        location_features = pd.DataFrame({
+            'LAT': farms.geometry.y,
+            'LON': farms.geometry.x
+        })
+        
+        # Combine all features
+        farm_features = pd.concat([
+            soil_features.reset_index(drop=True),
+            ndvi_features.reset_index(drop=True),
+            size_features.reset_index(drop=True),
+            location_features.reset_index(drop=True)
+        ], axis=1)
+        
+        # Add farm ID to join with weather data
+        farm_features['FARM_ID'] = farms.index
+        
+        # Merge with original dataframe based on the closest farm location
+        # This is a simple implementation - we'll repeat each farm feature for each weather record
+        log_message(f"Integrating farm features with weather data...", web_mode)
+        df_extended = pd.concat([df] * len(farm_features), ignore_index=True)
+        farm_features_extended = pd.concat([farm_features] * (len(df) // len(farm_features) + 1), ignore_index=True)
+        farm_features_extended = farm_features_extended.iloc[:len(df_extended)]
+        
+        # Combine original features with farm features
+        result = pd.concat([df_extended.reset_index(drop=True), 
+                         farm_features_extended.reset_index(drop=True)], axis=1)
+        
+        log_message(f"Added farm location features: {list(farm_features.columns)}", web_mode)
+        log_message(f"Enhanced dataset size: {len(result)} rows", web_mode)
+        return result
+        
+    except Exception as e:
+        log_message(f"Error adding farm features: {str(e)}. Continuing with original data.", web_mode)
+        return df
+
 def main():
     # Parse command line arguments
     parser = argparse.ArgumentParser(description='Train the PALAYAN model')
@@ -34,7 +96,8 @@ def main():
     parser.add_argument('--tuning', type=str, default='true', help='Enable hyperparameter tuning')
     parser.add_argument('--web_mode', type=str, default='false', help='Output in format for web interface')
     parser.add_argument('--elevation', type=float, default=42.0, help='Default elevation in meters')
-    
+    parser.add_argument('--use_farm_data', type=str, default='false', help='Use farm location data in training')
+
     args = parser.parse_args()
     
     num_trees = args.trees
@@ -42,12 +105,14 @@ def main():
     enable_tuning = args.tuning.lower() == 'true'
     web_mode = args.web_mode.lower() == 'true'
     elevation = args.elevation
+    use_farm_data = args.use_farm_data.lower() == 'true'
     
     # Start the training process
     log_message(f"Starting PALAYAN model training with {num_trees} trees", web_mode)
     log_message(f"Test size: {test_size*100}%", web_mode)
     log_message(f"Hyperparameter tuning: {'Enabled' if enable_tuning else 'Disabled'}", web_mode)
     log_message(f"Elevation: {elevation} meters", web_mode)
+    log_message(f"Farm data integration: {'Enabled' if use_farm_data else 'Disabled'}", web_mode)
     
     # Step 1: Load and preprocess data
     update_progress(10, "Loading data", web_mode)
@@ -63,7 +128,7 @@ def main():
         data_dir = os.path.join(os.path.dirname(__file__), 'data')
         processed_data_path = os.path.join(data_dir, 'processed_rice_data.csv')
         
-        # Load data from the data directory
+        # Load data from the data directory - FIRST LOAD THE DATA
         if os.path.exists(processed_data_path):
             df = pd.read_csv(processed_data_path)
             log_message(f"Loaded dataset with {len(df)} rows and {len(df.columns)} columns", web_mode)
@@ -73,15 +138,30 @@ def main():
                 sys.exit(1)
             return
         
-        # Continue with your existing code for model training...
+        # THEN add farm location features if enabled - AFTER LOADING THE DATA
+        if use_farm_data:
+            farm_data_path = os.path.join(data_dir, 'enhanced_farms.geojson')
+            if os.path.exists(farm_data_path):
+                log_message(f"Using farm location data from {farm_data_path}", web_mode)
+                df = add_farm_location_features(df, farm_data_path, web_mode)
+            else:
+                log_message(f"Farm location data not found at {farm_data_path}. Run integrate_farms.py first.", web_mode)
+        
         # Step 2: Prepare features and target
         update_progress(20, "Preparing features", web_mode)
         
-        # Define features and target
-        features = [
+        # Define base features
+        base_features = [
             'RAINFALL', 'TMAX', 'TMIN', 'TMEAN', 'RH', 'WIND_SPEED', 'WIND_DIRECTION', 
             'elevation', 'TEMP_RANGE', 'HEAT_STRESS', 'DROUGHT_COND', 'SEASON'
         ]
+
+        # Add farm features if they exist in the dataframe
+        farm_features = [col for col in df.columns if col.startswith('SOIL_') 
+                        or col in ['NDVI', 'FARM_SIZE', 'LAT', 'LON']]
+
+        features = base_features + farm_features
+        log_message(f"Using {len(features)} features for training", web_mode)
         target = 'Rice_Yield'
         
         # Check if all features and target exist in the dataframe

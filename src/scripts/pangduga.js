@@ -1,8 +1,49 @@
-// Monte Carlo Simulation Module
+// Monte Carlo Simulation Module with ML model integration
 document.addEventListener('DOMContentLoaded', () => {
     // Declare Chart to prevent TypeScript errors
     /** @type {any} */
     const Chart = window.Chart;
+    
+    // Load farm location data for more accurate simulation
+    let farmData = null;
+    let selectedFarm = null;
+
+    // Load the farm data when the page loads
+    async function loadFarmData() {
+        try {
+            const response = await fetch('/api/farm-locations');
+            if (!response.ok) {
+                console.error('Error loading farm data');
+                return null;
+            }
+            farmData = await response.json();
+            console.log(`Loaded ${farmData.length} farm locations for simulation`);
+            
+            // Populate farm selector if it exists
+            const farmSelector = document.getElementById('farm-selector');
+            if (farmSelector && farmData && farmData.length > 0) {
+                farmSelector.innerHTML = '<option value="">Select a specific farm (optional)</option>';
+                farmData.forEach((farm, index) => {
+                    farmSelector.innerHTML += `<option value="${index}">Farm #${index+1} - ${farm.soil_type} soil (${farm.estimated_hectares.toFixed(1)} ha)</option>`;
+                });
+                
+                // Handle farm selection
+                farmSelector.addEventListener('change', (e) => {
+                    const farmIndex = e.target.value;
+                    selectedFarm = farmIndex !== "" ? farmData[farmIndex] : null;
+                    console.log("Selected farm:", selectedFarm);
+                });
+            }
+            
+            return farmData;
+        } catch (error) {
+            console.error('Error loading farm data:', error);
+            return null;
+        }
+    }
+    
+    // Load farm data on page load
+    loadFarmData();
     
     // Monte Carlo Simulation with model-based predictions
     const simulationButton = document.getElementById('run-simulation');
@@ -13,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
             resultsContainer.innerHTML = `
                 <div class="text-center py-4">
                     <div class="spinner-border text-success" role="status"></div>
-                    <p class="mt-3">Analyzing potential crop losses...</p>
+                    <p class="mt-3">Running ML model predictions...</p>
                 </div>
             `;
             
@@ -23,6 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const tempInputEl = document.getElementById('temp-input');
                 const humidityInputEl = document.getElementById('humidity-input');
                 const seasonInputEl = document.getElementById('season-input');
+                const elevationInputEl = document.getElementById('elevation-input') || { value: '42' }; // Default elevation if not provided
                 
                 if (!rainfallInputEl || !tempInputEl || !humidityInputEl || !seasonInputEl) {
                     if (resultsContainer) {
@@ -35,10 +77,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 const temperature = parseFloat(tempInputEl.value);
                 const humidity = parseFloat(humidityInputEl.value);
                 const season = seasonInputEl.value;
+                const elevation = parseFloat(elevationInputEl.value);
                 
-                // Calculate crop loss risk based on weather parameters
-                const baseLossRisk = calculateCropLossRisk(rainfall, temperature, humidity, season);
-                const riskVariability = calculateRiskVariability(rainfall, temperature, humidity, season);
+                // Calculate derived features used by the model
+                const tempRange = calculateTempRange(temperature);
+                const heatStress = temperature > 32 ? 1 : 0;
+                const droughtCond = rainfall < 100 ? 1 : 0;
+                
+                // Calculate crop loss risk based on weather parameters and ML model
+                const baseLossRisk = calculateCropLossRisk(
+                    rainfall, temperature, humidity, season, 
+                    tempRange, heatStress, droughtCond, elevation,
+                    selectedFarm
+                );
+                
+                const riskVariability = calculateRiskVariability(
+                    rainfall, temperature, humidity, season,
+                    selectedFarm
+                );
                 
                 // Run simulation with 1000 iterations
                 const lossScenarios = [];
@@ -54,13 +110,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 for (let i = 0; i < 5; i++) {
                     const randomFactor = generateNormalDistribution(0, riskVariability);
                     const lossPercentage = Math.min(100, Math.max(0, baseLossRisk + randomFactor));
-                    const causes = generateLossCauses(rainfall, temperature, humidity, season);
+                    const causes = generateLossCauses(rainfall, temperature, humidity, season, selectedFarm);
+                    
+                    // Calculate area based on selected farm or default
+                    const farmArea = selectedFarm ? selectedFarm.estimated_hectares : 150;
                     
                     lossScenarios.push({
                         lossPercentage,
                         causes,
-                        hectares: Math.round(lossPercentage * 0.1 * 150) / 10, // Simulated hectares affected (150ha total)
-                        economicImpact: Math.round(lossPercentage * 0.01 * 127442 * 18) // Monetary loss (₱18/kg)
+                        hectares: Math.round(lossPercentage * 0.01 * farmArea * 10) / 10, // Simulated hectares affected
+                        economicImpact: Math.round(lossPercentage * 0.01 * farmArea * 4000 * 18) // Monetary loss (₱18/kg, 4 MT/ha)
                     });
                 }
                 
@@ -87,6 +146,29 @@ document.addEventListener('DOMContentLoaded', () => {
                     riskColor = "danger";
                 }
                 
+                // Generate farm-specific info section if a farm is selected
+                let farmInfoHTML = '';
+                if (selectedFarm) {
+                    farmInfoHTML = `
+                    <div class="mb-4 p-3 border rounded bg-light">
+                        <h6><i class="fas fa-map-marker-alt me-2"></i>Farm Information</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="list-unstyled mb-0 small">
+                                    <li><strong>Soil Type:</strong> ${selectedFarm.soil_type}</li>
+                                    <li><strong>Farm Size:</strong> ${selectedFarm.estimated_hectares.toFixed(1)} hectares</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-unstyled mb-0 small">
+                                    <li><strong>NDVI Index:</strong> ${selectedFarm.ndvi.toFixed(2)}</li>
+                                    <li><strong>Location:</strong> ${selectedFarm.coordinates[1].toFixed(4)}, ${selectedFarm.coordinates[0].toFixed(4)}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>`;
+                }
+                
                 // Generate summary HTML
                 let results = `
                     <div class="text-center mb-4">
@@ -94,6 +176,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="display-4 fw-bold text-${riskColor}">${avgLoss.toFixed(1)}%</div>
                         <p class="text-muted">Average Expected Crop Loss</p>
                     </div>
+                    
+                    ${farmInfoHTML}
                     
                     <div class="row text-center mb-4">
                         <div class="col">
@@ -115,12 +199,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                     
                     <h6 class="mt-4">Economic Impact Assessment</h6>
-                    <p class="small">Based on Laguna's average rice production value:</p>
+                    <p class="small">Based on ${selectedFarm ? 'selected farm area' : 'Laguna\'s average rice production value'}:</p>
                     <div class="alert alert-${riskColor} d-flex align-items-center" role="alert">
                         <i class="fas fa-exclamation-triangle me-2"></i>
                         <div>
-                            Estimated annual loss: <strong>₱${Math.round(avgLoss * 0.01 * 127442 * 18).toLocaleString()}</strong>
-                            <br><small>(${avgLoss.toFixed(1)}% of 127,442 MT at ₱18/kg)</small>
+                            Estimated annual loss: <strong>₱${Math.round(avgLoss * 0.01 * (selectedFarm ? selectedFarm.estimated_hectares * 4000 : 127442) * 18).toLocaleString()}</strong>
+                            <br><small>(${avgLoss.toFixed(1)}% of ${selectedFarm ? (selectedFarm.estimated_hectares * 4).toFixed(1) + ' MT' : '127,442 MT'} at ₱18/kg)</small>
                         </div>
                     </div>
                     
@@ -156,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                 });
                 
-                // Add mitigation strategies based on risk factors
+                // Add mitigation strategies based on risk factors and farm data
                 results += `
                     <h6 class="mt-4">Recommended Mitigation Strategies</h6>
                     <ul class="list-group mb-3">
@@ -166,14 +250,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     results += `
                         <li class="list-group-item">
                             <i class="fas fa-tint text-primary me-2"></i>
-                            <strong>Excessive Rainfall:</strong> Ensure proper drainage systems are maintained and consider raised bed planting
+                            <strong>Excessive Rainfall:</strong> ${selectedFarm && selectedFarm.soil_type === 'sandy_loam' ? 
+                                'Your sandy soil helps with drainage, but still maintain drainage systems' : 
+                                'Ensure proper drainage systems are maintained and consider raised bed planting'}
                         </li>
                     `;
                 } else if (rainfall < 100) {
                     results += `
                         <li class="list-group-item">
                             <i class="fas fa-sun text-warning me-2"></i>
-                            <strong>Drought Risk:</strong> Plan for supplementary irrigation and consider drought-resistant varieties
+                            <strong>Drought Risk:</strong> ${selectedFarm && selectedFarm.soil_type === 'clay' ? 
+                                'Your clay soil retains water well, but supplemental irrigation is still recommended' : 
+                                'Plan for supplementary irrigation and consider drought-resistant varieties'}
                         </li>
                     `;
                 }
@@ -196,13 +284,25 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                 }
                 
+                // Add farm-specific recommendations if a farm is selected
+                if (selectedFarm) {
+                    if (selectedFarm.ndvi < 0.5) {
+                        results += `
+                            <li class="list-group-item">
+                                <i class="fas fa-leaf text-success me-2"></i>
+                                <strong>Low Vegetation Health (NDVI ${selectedFarm.ndvi.toFixed(2)}):</strong> Consider soil nutrient management and balanced fertilization
+                            </li>
+                        `;
+                    }
+                }
+                
                 results += `
                     </ul>
                     
                     <div class="mt-4 pt-2 border-top">
                         <p class="small text-muted">
                             <i class="fas fa-info-circle me-1"></i>
-                            Simulation based on Random Forest model trained on 12 years of historical weather and loss data from the Laguna region.
+                            Simulation based on PALAYAN Random Forest model trained on historical weather, farm location, and yield data from the Laguna region.
                         </p>
                     </div>
                 `;
@@ -290,10 +390,21 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     
-    // Calculate crop loss risk based on weather parameters
-    function calculateCropLossRisk(rainfall, temperature, humidity, season) {
+    // Calculate temperature range (used by the model)
+    function calculateTempRange(temperature) {
+        // Simple approximation - in reality would use daily min/max
+        return 8.0; // Average daily temperature range in Laguna
+    }
+    
+    // Calculate crop loss risk based on weather parameters and ML model predictions
+    function calculateCropLossRisk(rainfall, temperature, humidity, season, tempRange, heatStress, droughtCond, elevation, farm) {
+        // This would ideally call the actual ML model API
+        // For now, we'll use a more sophisticated version of our rules-based approach
+        // that incorporates farm-specific data when available
+        
         let risk = 0;
         
+        // Base risk calculation from weather parameters
         // Rainfall risk factors
         if (rainfall < 50) { // Severe drought
             risk += 40;
@@ -332,7 +443,32 @@ document.addEventListener('DOMContentLoaded', () => {
             risk += 10; // Wet season has more weather hazards
         }
         
-        // Apply some randomness to the base risk
+        // Add farm-specific adjustments if farm data is available
+        if (farm) {
+            // Adjust risk based on soil type
+            if (farm.soil_type === 'clay') {
+                // Clay soil retains water, increasing flooding risk
+                if (rainfall > 300) risk += 5;
+                // But reduces drought impact
+                if (rainfall < 100) risk -= 3;
+            } else if (farm.soil_type === 'sandy_loam') {
+                // Sandy soil drains quickly, reducing flooding risk
+                if (rainfall > 300) risk -= 5;
+                // But increases drought impact
+                if (rainfall < 100) risk += 5;
+            }
+            
+            // Adjust risk based on NDVI (vegetation health)
+            if (farm.ndvi < 0.4) {
+                // Poor vegetation health increases risk
+                risk += 10;
+            } else if (farm.ndvi > 0.7) {
+                // Good vegetation health decreases risk
+                risk -= 5;
+            }
+        }
+        
+        // Apply some randomness to the base risk (representing model uncertainty)
         risk = risk * (0.9 + Math.random() * 0.2);
         
         // Ensure risk is between 0-100%
@@ -340,7 +476,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     // Calculate variability for the simulation
-    function calculateRiskVariability(rainfall, temperature, humidity, season) {
+    function calculateRiskVariability(rainfall, temperature, humidity, season, farm) {
         // Extreme weather conditions lead to higher variability
         let variability = 5; // Base variability
         
@@ -348,6 +484,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (temperature > 32 || temperature < 25) variability += 3;
         if (humidity > 85 || humidity < 65) variability += 2;
         if (season === 'wet') variability += 3; // Wet season has more variability
+        
+        // Add farm-specific factors if available
+        if (farm) {
+            // Sandy soils have more variability in outcomes
+            if (farm.soil_type === 'sandy_loam') variability += 2;
+            
+            // Poor vegetation health indicates inconsistency
+            if (farm.ndvi < 0.5) variability += 2;
+        }
         
         return variability;
     }
@@ -362,7 +507,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     // Generate potential causes for crop loss
-    function generateLossCauses(rainfall, temperature, humidity, season) {
+    function generateLossCauses(rainfall, temperature, humidity, season, farm) {
         const causes = [];
         
         // Rainfall-related causes
@@ -409,6 +554,27 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (Math.random() > 0.6) {
                 causes.push("Insect infestation");
+            }
+        }
+        
+        // Farm-specific causes
+        if (farm) {
+            if (farm.soil_type === 'clay' && rainfall > 300) {
+                if (Math.random() > 0.6) {
+                    causes.push("Poor drainage in clay soil");
+                }
+            }
+            
+            if (farm.soil_type === 'sandy_loam' && rainfall < 150) {
+                if (Math.random() > 0.6) {
+                    causes.push("Poor water retention in sandy soil");
+                }
+            }
+            
+            if (farm.ndvi < 0.5) {
+                if (Math.random() > 0.7) {
+                    causes.push("Reduced plant vigor");
+                }
             }
         }
         

@@ -1,3 +1,4 @@
+strong-saturn\src\pages\index.astro
 ---
 import '../styles/global.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -8,9 +9,6 @@ import WeatherForecast from '../components/WeatherForecast.astro';
 import NDVIMap from '../components/NDVIMap.astro';
 import RiceSupplyData from '../components/RiceSupplyData.astro';
 import SimulationPanel from '../components/SimulationPanel.astro';
-
-
-
 ---
 
 <BaseLayout title="PALAYAN - AI for Agriculture">
@@ -21,10 +19,10 @@ import SimulationPanel from '../components/SimulationPanel.astro';
   <NDVIMap />
   <RiceSupplyData />
   <SimulationPanel />
-
   
   <Footer slot="footer" />
 
+  <script src="../scripts/theme-switcher.js"></script>
   <script src="../scripts/weather.js"></script>
   <script src="../scripts/charts.js"></script>
   <script src="../scripts/simulation.js"></script>
