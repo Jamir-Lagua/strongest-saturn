@@ -32,25 +32,52 @@ strong-saturn/
 ## Quick Start
 
 ### Prerequisites
-- Node.js 18+ 
-- Python 3.8+
-- Git
+- **Node.js 18+** - [Download from nodejs.org](https://nodejs.org)
+- **Python 3.8+** - [Download from python.org](https://python.org)
+- **Git** - For cloning the repository
 
-### Installation
+### First-Time Setup (Windows)
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
    cd strong-saturn
    ```
 
-2. **Install frontend dependencies**
+2. **Run the setup script** (Recommended for Windows)
+   ```bash
+   setup_palayan.bat
+   ```
+   This will automatically:
+   - Verify Python and Node.js installations
+   - Install all Node.js dependencies (`npm install`)
+   - Install Python packages (`pandas`, `numpy`, `scikit-learn`, etc.)
+   - Generate Astro configuration files
+   - Set up the development environment
+
+3. **Start the system**
+   ```bash
+   start_palayan.bat
+   ```
+
+### Manual Setup (All Platforms)
+1. **Install frontend dependencies**
    ```bash
    npm install
    ```
 
-3. **Install Python dependencies**
+2. **Install Python dependencies**
    ```bash
-   pip install -r api/requirements.txt
+   # Core ML packages
+   pip install pandas numpy scikit-learn matplotlib seaborn joblib
+   
+   # API requirements (if using Flask API)
+   pip install flask flask-cors
+   ```
+
+3. **Generate Astro configuration** (Important!)
+   ```bash
+   npm run dev
+   # Let it run for a few seconds to generate .astro/ files, then stop (Ctrl+C)
    ```
 
 4. **Start the development environment**
@@ -62,13 +89,34 @@ strong-saturn/
    # Terminal 1 - Frontend
    npm run dev
    
-   # Terminal 2 - API Server  
+   # Terminal 2 - API Server (if needed)
    python run_api.py
    ```
 
 5. **Access the application**
-   - Frontend: http://localhost:4321
-   - API: http://localhost:5000
+   - **Frontend**: http://localhost:4321 (or check terminal for actual port)
+   - **Model Evaluation Dashboard**: http://localhost:4321/model-evaluation
+   - **API**: http://localhost:5000 (if running Flask API)
+
+### Important Notes
+- **Astro Configuration**: The `.astro/` directory contains generated types and is now included in the repository for immediate functionality
+- **Environment Variables**: `.env` files are included since this is a private repository
+- **First Run**: The setup script will handle dependency installation automatically
+- **Port Conflicts**: If port 4321 is busy, Astro will automatically use the next available port
+
+## New Features
+
+### 🧠 **Model Evaluation Dashboard**
+- **Automated Evaluation**: One-click model performance assessment
+- **Real-time Metrics**: RMSE, R², MAE, and accuracy scores
+- **Interactive Charts**: Predictions vs actual, residuals analysis
+- **Feature Importance**: Visualize which factors matter most
+- **Historical Tracking**: Performance trends over time
+
+### 🔧 **Automatic Setup**
+- **Smart Dependencies**: Automatic installation of required packages
+- **Configuration Generation**: Auto-setup of Astro and development environment
+- **Windows Compatibility**: Native batch scripts for easy startup
 
 ## Features
 
@@ -104,6 +152,10 @@ strong-saturn/
 - `GET /test` - API health check
 - `POST /predict` - Crop loss prediction
 - `POST /api/typhoon-simulations` - Typhoon simulation management
+- `POST /api/run-evaluation` - **NEW**: Automated model evaluation
+- `GET /api/model-metrics` - **NEW**: Current model performance metrics
+- `GET /api/feature-importance` - **NEW**: Feature importance data
+- `GET /api/residuals-data` - **NEW**: Model residuals for analysis
 
 ## Documentation
 - [API Integration Guide](docs/API_INTEGRATION.md)
