@@ -1,0 +1,424 @@
+---
+// TyphoonDamageCalculator.astro - Component for detailed damage analysis
+---
+
+<div class="damage-calculator">
+  <div class="card modern-card">
+    <div class="card-header">
+      <h5 class="mb-0">
+        <i class="fas fa-calculator me-2"></i>Damage Calculator
+      </h5>
+    </div>
+    <div class="card-body">
+      <div class="calculator-form">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="crop-stage" class="form-label">Crop Stage</label>
+            <select class="form-select modern-input" id="crop-stage">
+              <option value="seedling">Seedling (0-20 days)</option>
+              <option value="tillering">Tillering (21-45 days)</option>
+              <option value="booting" selected>Booting (46-65 days)</option>
+              <option value="flowering">Flowering (66-85 days)</option>
+              <option value="ripening">Ripening (86-120 days)</option>
+            </select>
+          </div>
+          
+          <div class="col-md-6">
+            <label for="rice-variety" class="form-label">Rice Variety</label>
+            <select class="form-select modern-input" id="rice-variety">
+              <option value="lowland">Lowland Rice</option>
+              <option value="upland" selected>Upland Rice</option>
+              <option value="deepwater">Deepwater Rice</option>
+              <option value="hybrid">Hybrid Varieties</option>
+            </select>
+          </div>
+          
+          <div class="col-md-6">
+            <label for="soil-drainage" class="form-label">Soil Drainage</label>
+            <select class="form-select modern-input" id="soil-drainage">
+              <option value="poor">Poor Drainage</option>
+              <option value="moderate" selected>Moderate Drainage</option>
+              <option value="good">Good Drainage</option>
+              <option value="excellent">Excellent Drainage</option>
+            </select>
+          </div>
+          
+          <div class="col-md-6">
+            <label for="farm-elevation" class="form-label">Farm Elevation (m)</label>
+            <input type="number" class="form-control modern-input" id="farm-elevation" 
+                   value="42" min="0" max="500">
+          </div>
+          
+          <div class="col-12">
+            <button type="button" class="btn btn-primary w-100" id="calculate-detailed-damage">
+              <i class="fas fa-calculator me-2"></i>Calculate Detailed Damage
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <div id="detailed-results" class="detailed-results mt-4 d-none">
+        <hr>
+        <h6><i class="fas fa-chart-pie me-2"></i>Detailed Analysis</h6>
+        
+        <div class="row g-3 mt-2">
+          <div class="col-md-6">
+            <div class="result-card">
+              <div class="result-title">Wind Damage</div>
+              <div class="result-value" id="wind-damage-percent">0%</div>
+              <div class="result-description">Physical crop damage from strong winds</div>
+            </div>
+          </div>
+          
+          <div class="col-md-6">
+            <div class="result-card">
+              <div class="result-title">Flood Damage</div>
+              <div class="result-value" id="flood-damage-percent">0%</div>
+              <div class="result-description">Damage from waterlogging and flooding</div>
+            </div>
+          </div>
+          
+          <div class="col-md-6">
+            <div class="result-card">
+              <div class="result-title">Salt Intrusion</div>
+              <div class="result-value" id="salt-damage-percent">0%</div>
+              <div class="result-description">Soil salinity from storm surge</div>
+            </div>
+          </div>
+          
+          <div class="col-md-6">
+            <div class="result-card">
+              <div class="result-title">Recovery Time</div>
+              <div class="result-value" id="recovery-time">0 days</div>
+              <div class="result-description">Estimated time to restore productivity</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="adaptation-suggestions mt-4">
+          <h6><i class="fas fa-lightbulb me-2"></i>Adaptation Suggestions</h6>
+          <div id="suggestions-list" class="suggestions-list">
+            <!-- Suggestions will be populated by JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .damage-calculator {
+    margin-top: 1rem;
+  }
+  
+  .result-card {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    text-align: center;
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s ease;
+  }
+  
+  .result-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+  
+  .dark-theme .result-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border-color: var(--border-color);
+  }
+  
+  .result-title {
+    font-size: 0.875rem;
+    color: #64748b;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+  
+  .dark-theme .result-title {
+    color: #94a3b8;
+  }
+  
+  .result-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #dc2626;
+    margin-bottom: 0.25rem;
+  }
+  
+  .result-description {
+    font-size: 0.75rem;
+    color: #9ca3af;
+  }
+  
+  .dark-theme .result-description {
+    color: #6b7280;
+  }
+  
+  .suggestions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  
+  .suggestion-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: rgba(59, 130, 246, 0.05);
+    border-radius: 0.5rem;
+    border-left: 4px solid #3b82f6;
+  }
+  
+  .dark-theme .suggestion-item {
+    background: rgba(59, 130, 246, 0.1);
+  }
+  
+  .suggestion-icon {
+    color: #3b82f6;
+    margin-top: 0.125rem;
+    flex-shrink: 0;
+  }
+  
+  .suggestion-content h6 {
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+    color: #1e293b;
+  }
+  
+  .dark-theme .suggestion-content h6 {
+    color: var(--text-primary);
+  }
+  
+  .suggestion-content p {
+    font-size: 0.8rem;
+    margin: 0;
+    color: #64748b;
+  }
+  
+  .dark-theme .suggestion-content p {
+    color: var(--text-secondary);
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const calculateBtn = document.getElementById('calculate-detailed-damage');
+    const detailedResults = document.getElementById('detailed-results');
+    
+    if (calculateBtn && detailedResults) {
+      calculateBtn.addEventListener('click', calculateDetailedDamage);
+    }
+    
+    function calculateDetailedDamage() {
+      const cropStage = (document.getElementById('crop-stage') as HTMLSelectElement)?.value;
+      const riceVariety = (document.getElementById('rice-variety') as HTMLSelectElement)?.value;
+      const soilDrainage = (document.getElementById('soil-drainage') as HTMLSelectElement)?.value;
+      const farmElevation = parseInt((document.getElementById('farm-elevation') as HTMLInputElement)?.value || '42');
+      
+      // Get current typhoon parameters if available
+      const windSpeed = parseInt((document.getElementById('wind-speed') as HTMLInputElement)?.value || '120');
+      const rainfallIntensity = parseInt((document.getElementById('rainfall-intensity') as HTMLInputElement)?.value || '100');
+      
+      // Calculate damage components
+      const windDamage = calculateWindDamage(windSpeed, cropStage, riceVariety);
+      const floodDamage = calculateFloodDamage(rainfallIntensity, soilDrainage, farmElevation);
+      const saltDamage = calculateSaltDamage(windSpeed, farmElevation);
+      const recoveryTime = calculateRecoveryTime(windDamage, floodDamage, saltDamage, cropStage);
+      
+      // Update display
+      updateDamageResults(windDamage, floodDamage, saltDamage, recoveryTime);
+      
+      // Generate suggestions
+      generateSuggestions(cropStage, riceVariety, soilDrainage, windDamage, floodDamage, saltDamage);
+      
+      // Show results
+      detailedResults?.classList.remove('d-none');
+    }
+    
+    function calculateWindDamage(windSpeed: number, cropStage: string, riceVariety: string): number {
+      let baseDamage = 0;
+      
+      // Wind speed impact
+      if (windSpeed > 200) baseDamage = 80;
+      else if (windSpeed > 150) baseDamage = 60;
+      else if (windSpeed > 120) baseDamage = 40;
+      else if (windSpeed > 80) baseDamage = 20;
+      else baseDamage = 5;
+      
+      // Crop stage vulnerability
+      const stageMultipliers = {
+        seedling: 1.5,
+        tillering: 1.2,
+        booting: 1.0,
+        flowering: 1.8,
+        ripening: 1.3
+      };
+      
+      // Rice variety resistance
+      const varietyMultipliers = {
+        lowland: 1.0,
+        upland: 1.2,
+        deepwater: 0.8,
+        hybrid: 0.9
+      };
+      
+      const stageMultiplier = stageMultipliers[cropStage as keyof typeof stageMultipliers] || 1.0;
+      const varietyMultiplier = varietyMultipliers[riceVariety as keyof typeof varietyMultipliers] || 1.0;
+      
+      return Math.min(95, baseDamage * stageMultiplier * varietyMultiplier);
+    }
+    
+    function calculateFloodDamage(rainfall: number, drainage: string, elevation: number): number {
+      let baseDamage = 0;
+      
+      // Rainfall impact
+      if (rainfall > 250) baseDamage = 70;
+      else if (rainfall > 200) baseDamage = 50;
+      else if (rainfall > 150) baseDamage = 30;
+      else if (rainfall > 100) baseDamage = 15;
+      else baseDamage = 5;
+      
+      // Drainage effect
+      const drainageMultipliers = {
+        poor: 1.8,
+        moderate: 1.2,
+        good: 0.8,
+        excellent: 0.5
+      };
+      
+      // Elevation effect (lower areas more prone to flooding)
+      const elevationMultiplier = elevation < 50 ? 1.5 : elevation < 100 ? 1.0 : 0.7;
+      
+      const drainageMultiplier = drainageMultipliers[drainage as keyof typeof drainageMultipliers] || 1.0;
+      
+      return Math.min(95, baseDamage * drainageMultiplier * elevationMultiplier);
+    }
+    
+    function calculateSaltDamage(windSpeed: number, elevation: number): number {
+      // Salt intrusion mainly affects coastal low-lying areas
+      if (elevation > 100) return 0;
+      
+      let baseDamage = 0;
+      if (windSpeed > 180) baseDamage = 40;
+      else if (windSpeed > 150) baseDamage = 25;
+      else if (windSpeed > 120) baseDamage = 15;
+      else baseDamage = 5;
+      
+      const elevationMultiplier = elevation < 20 ? 2.0 : elevation < 50 ? 1.5 : 1.0;
+      
+      return Math.min(60, baseDamage * elevationMultiplier);
+    }
+    
+    function calculateRecoveryTime(windDamage: number, floodDamage: number, saltDamage: number, cropStage: string): number {
+      const averageDamage = (windDamage + floodDamage + saltDamage) / 3;
+      
+      let baseRecovery = 0;
+      if (averageDamage > 70) baseRecovery = 180;
+      else if (averageDamage > 50) baseRecovery = 120;
+      else if (averageDamage > 30) baseRecovery = 90;
+      else if (averageDamage > 15) baseRecovery = 60;
+      else baseRecovery = 30;
+      
+      // Stage-specific adjustments
+      const stageAdjustments = {
+        seedling: 0.8,
+        tillering: 0.9,
+        booting: 1.0,
+        flowering: 1.5,
+        ripening: 1.2
+      };
+      
+      const stageAdjustment = stageAdjustments[cropStage as keyof typeof stageAdjustments] || 1.0;
+      
+      return Math.round(baseRecovery * stageAdjustment);
+    }
+    
+    function updateDamageResults(windDamage: number, floodDamage: number, saltDamage: number, recoveryTime: number) {
+      const windEl = document.getElementById('wind-damage-percent');
+      const floodEl = document.getElementById('flood-damage-percent');
+      const saltEl = document.getElementById('salt-damage-percent');
+      const recoveryEl = document.getElementById('recovery-time');
+      
+      if (windEl) windEl.textContent = `${windDamage.toFixed(1)}%`;
+      if (floodEl) floodEl.textContent = `${floodDamage.toFixed(1)}%`;
+      if (saltEl) saltEl.textContent = `${saltDamage.toFixed(1)}%`;
+      if (recoveryEl) recoveryEl.textContent = `${recoveryTime} days`;
+    }
+    
+    function generateSuggestions(cropStage: string, riceVariety: string, drainage: string, windDamage: number, floodDamage: number, saltDamage: number) {
+      const suggestions: Array<{icon: string, title: string, description: string}> = [];
+      
+      if (windDamage > 40) {
+        suggestions.push({
+          icon: 'fas fa-shield-alt',
+          title: 'Wind Protection',
+          description: 'Install windbreaks using bamboo or other tall plants around the farm perimeter to reduce wind speed impact.'
+        });
+      }
+      
+      if (floodDamage > 30) {
+        suggestions.push({
+          icon: 'fas fa-tint',
+          title: 'Drainage Improvement',
+          description: 'Construct proper drainage canals and consider raised bed farming to improve water management.'
+        });
+      }
+      
+      if (saltDamage > 20) {
+        suggestions.push({
+          icon: 'fas fa-seedling',
+          title: 'Salt-Tolerant Varieties',
+          description: 'Consider switching to salt-tolerant rice varieties that can withstand salinity levels up to 4-6 dS/m.'
+        });
+      }
+      
+      if (cropStage === 'flowering') {
+        suggestions.push({
+          icon: 'fas fa-clock',
+          title: 'Timing Adjustment',
+          description: 'Plan planting schedules to avoid flowering stage during peak typhoon season (July-October).'
+        });
+      }
+      
+      if (drainage === 'poor') {
+        suggestions.push({
+          icon: 'fas fa-tools',
+          title: 'Infrastructure Upgrade',
+          description: 'Invest in soil amendments and drainage infrastructure to improve field water management capacity.'
+        });
+      }
+      
+      // Always add these general suggestions
+      suggestions.push({
+        icon: 'fas fa-chart-line',
+        title: 'Early Warning Systems',
+        description: 'Subscribe to weather monitoring services and establish community-based early warning systems.'
+      });
+      
+      suggestions.push({
+        icon: 'fas fa-money-bill-wave',
+        title: 'Crop Insurance',
+        description: 'Consider crop insurance programs to protect against weather-related losses and ensure farm sustainability.'
+      });
+      
+      const suggestionsEl = document.getElementById('suggestions-list');
+      if (suggestionsEl) {
+        suggestionsEl.innerHTML = suggestions.map(suggestion => `
+          <div class="suggestion-item">
+            <div class="suggestion-icon">
+              <i class="${suggestion.icon}"></i>
+            </div>
+            <div class="suggestion-content">
+              <h6>${suggestion.title}</h6>
+              <p>${suggestion.description}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+  });
+</script>

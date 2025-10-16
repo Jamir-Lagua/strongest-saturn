@@ -1,23 +1,170 @@
-<div id="supply-section" class="container py-5">
-    <h2 class="text-center text-success mb-4">National Rice Supply Context</h2>
-    <div class="row">
-        <div class="col-md-6">
-            <div class="card mb-4 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title">Rice Production Trends (2012-2022)</h5>
-                    <canvas id="productionChart" height="250"></canvas>
+<!-- National Rice Supply Context Section -->
+<section id="supply-section" class="rice-supply-section">
+    <div class="container py-5">
+        <!-- Section Header -->
+        <div class="section-header text-center mb-5">
+            <h2 class="section-title">National Rice Supply Context</h2>
+            <p class="section-subtitle">Comprehensive analysis of Philippine rice production, imports, and supply patterns</p>
+        </div>
+
+        <!-- Key Statistics Cards -->
+        <div class="stats-grid mb-5">
+            <div class="stat-card animate-slide-up">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-value">12.9M</h3>
+                    <p class="stat-label">MT Annual Production</p>
+                    <span class="stat-trend positive">+2.1% vs 2021</span>
+                </div>
+            </div>
+            
+            <div class="stat-card animate-slide-up" style="animation-delay: 0.1s;">
+                <div class="stat-icon">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-value">17%</h3>
+                    <p class="stat-label">Import Dependency</p>
+                    <span class="stat-trend neutral">3.9M MT imports</span>
+                </div>
+            </div>
+            
+            <div class="stat-card animate-slide-up" style="animation-delay: 0.2s;">
+                <div class="stat-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-value">0.97%</h3>
+                    <p class="stat-label">Laguna's Share</p>
+                    <span class="stat-trend neutral">Of national production</span>
+                </div>
+            </div>
+            
+            <div class="stat-card animate-slide-up" style="animation-delay: 0.3s;">
+                <div class="stat-icon">
+                    <i class="fas fa-seedling"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-value">4.8M</h3>
+                    <p class="stat-label">Hectares Harvested</p>
+                    <span class="stat-trend positive">+1.3% growth</span>
                 </div>
             </div>
         </div>
-        <div class="col-md-6">
-            <div class="card mb-3 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title">Production-Import Ratio</h5>
-                    <p class="card-text">In recent years, the Philippines has imported approximately <strong>17%</strong> of its rice requirements. Laguna contributes about <strong>0.97%</strong> of national production.</p>
-                    <canvas id="importChart" height="180"></canvas>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mb-5">
+            <!-- Production Trends Chart -->
+            <div class="col-lg-8">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title-section">
+                            <h3 class="chart-title">Rice Production Trends (2012-2022)</h3>
+                            <p class="chart-subtitle">Production vs. Imports over the last decade</p>
+                        </div>
+                        <div class="chart-controls">
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-sm btn-outline-primary active" data-chart-view="combined">Combined</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-chart-view="production">Production</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-chart-view="imports">Imports</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="productionChart"></canvas>
+                    </div>
+                    <div class="chart-footer">
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <span class="legend-color production"></span>
+                                <span class="legend-label">Domestic Production</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color imports"></span>
+                                <span class="legend-label">Rice Imports</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-           
+
+            <!-- Import Ratio Chart -->
+            <div class="col-lg-4">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Supply Composition</h3>
+                        <p class="chart-subtitle">2022 Rice Supply Sources</p>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="importChart"></canvas>
+                    </div>
+                    <div class="chart-insights">
+                        <div class="insight-item">
+                            <span class="insight-label">Self-sufficiency</span>
+                            <span class="insight-value">83%</span>
+                        </div>
+                        <div class="insight-item">
+                            <span class="insight-label">Import reliance</span>
+                            <span class="insight-value">17%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Cards -->
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="analysis-card">
+                    <div class="analysis-icon">
+                        <i class="fas fa-chart-bar text-primary"></i>
+                    </div>
+                    <h4 class="analysis-title">Production Growth</h4>
+                    <p class="analysis-text">Philippine rice production has shown steady growth, increasing from 11.8M MT in 2012 to 12.9M MT in 2022, representing a 9.3% increase over the decade.</p>
+                    <div class="analysis-metric">
+                        <span class="metric-label">Avg. Annual Growth:</span>
+                        <span class="metric-value text-success">+0.9%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="analysis-card">
+                    <div class="analysis-icon">
+                        <i class="fas fa-globe-asia text-warning"></i>
+                    </div>
+                    <h4 class="analysis-title">Import Trends</h4>
+                    <p class="analysis-text">Rice imports have fluctuated significantly, with notable increases during production shortfalls. The highest import volume of 3.9M MT occurred in 2022.</p>
+                    <div class="analysis-metric">
+                        <span class="metric-label">Peak Import Year:</span>
+                        <span class="metric-value text-warning">2022</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="analysis-card">
+                    <div class="analysis-icon">
+                        <i class="fas fa-balance-scale text-success"></i>
+                    </div>
+                    <h4 class="analysis-title">Supply Security</h4>
+                    <p class="analysis-text">The Philippines maintains reasonable food security with 83% self-sufficiency, though strategic reserves and import management remain crucial.</p>
+                    <div class="analysis-metric">
+                        <span class="metric-label">Security Index:</span>
+                        <span class="metric-value text-success">Good</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Sources -->
+        <div class="data-sources mt-4">
+            <small class="text-muted">
+                <i class="fas fa-info-circle me-1"></i>
+                Data sources: Philippine Statistics Authority (PSA), Department of Agriculture (DA), National Food Authority (NFA)
+            </small>
         </div>
     </div>
-</div>
+</section>

@@ -2,130 +2,267 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import '../styles/training.css';
 ---
 
 <BaseLayout title="PALAYAN - Model Training & Data Management">
-  <Header slot="header" />
+  <Header />
   
+  <!-- Hero Section -->
+  <section class="hero-training py-5">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <h1 class="display-5 fw-bold text-white mb-3">
+            <i class="fas fa-brain text-warning me-3"></i>
+            AI Model Training Center
+          </h1>
+          <p class="lead text-white-50 mb-4">
+            Train and manage machine learning models for rice yield prediction using advanced data science techniques and real-time weather analytics.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+              <i class="fas fa-robot me-1"></i>Random Forest
+            </span>
+            <span class="badge bg-info text-dark px-3 py-2 rounded-pill">
+              <i class="fas fa-cloud-rain me-1"></i>Weather Data
+            </span>
+            <span class="badge bg-light text-dark px-3 py-2 rounded-pill">
+              <i class="fas fa-seedling me-1"></i>Rice Production
+            </span>
+          </div>
+        </div>
+        <div class="col-lg-4 text-center">
+          <div class="training-stats">
+            <div class="stat-card">
+              <div class="stat-number" id="total-records">0</div>
+              <div class="stat-label">Training Records</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div class="container py-5">
-    <h1 class="text-center text-success mb-4">PALAYAN Model Training & Data Management</h1>
-    
-    <div class="row">
-      <!-- Data Upload Panel -->
-      <div class="col-md-6 mb-4">
-        <div class="card shadow-sm h-100">
-          <div class="card-header bg-success text-white">
-            <h5 class="my-0">Dataset Management</h5>
+    <!-- Quick Stats Dashboard -->
+    <div class="row mb-5">
+      <div class="col-12">
+        <div class="stats-dashboard">
+          <div class="row g-4">
+            <div class="col-md-3">
+              <div class="stat-item">
+                <div class="stat-icon bg-primary">
+                  <i class="fas fa-cloud-rain"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value" id="weather-count">144</div>
+                  <div class="stat-title">Weather Records</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="stat-item">
+                <div class="stat-icon bg-success">
+                  <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value" id="production-count">37</div>
+                  <div class="stat-title">Production Years</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="stat-item">
+                <div class="stat-icon bg-warning">
+                  <i class="fas fa-database"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value" id="processed-count">108</div>
+                  <div class="stat-title">Processed Records</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="stat-item">
+                <div class="stat-icon bg-info">
+                  <i class="fas fa-brain"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value">RF</div>
+                  <div class="stat-title">Model Type</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Data Management Panel -->
+      <div class="col-lg-6">
+        <div class="modern-card h-100">
+          <div class="card-header">
+            <div class="d-flex align-items-center">
+              <div class="header-icon bg-primary">
+                <i class="fas fa-database"></i>
+              </div>
+              <div>
+                <h5 class="mb-0">Dataset Management</h5>
+                <small class="text-muted">Upload and manage training data</small>
+              </div>
+            </div>
           </div>
           <div class="card-body">
-            <h6 class="card-title">Current Datasets</h6>
-            <div class="list-group mb-3">
-              <div class="list-group-item d-flex justify-content-between align-items-center">
-                <div>
-                  <span class="fw-bold">Weather Data</span>
-                  <br><small class="text-muted">Science-Garden-Monthly-Data.csv</small>
+            <!-- Current Datasets -->
+            <div class="mb-4">
+              <h6 class="text-primary mb-3">
+                <i class="fas fa-folder-open me-2"></i>Current Datasets
+              </h6>
+              <div class="dataset-list">
+                <div class="dataset-item">
+                  <div class="dataset-info">
+                    <div class="dataset-name">Weather Data</div>
+                    <div class="dataset-file">Science-Garden-Monthly-Data.csv</div>
+                  </div>
+                  <div class="dataset-badge">
+                    <span class="badge bg-success" id="weather-rows">144 records</span>
+                  </div>
                 </div>
-                <span class="badge bg-success rounded-pill" id="weather-rows">144 records</span>
-              </div>
-              <div class="list-group-item d-flex justify-content-between align-items-center">
-                <div>
-                  <span class="fw-bold">Rice Production Data</span>
-                  <br><small class="text-muted">2E4EVCP0.csv</small>
+                <div class="dataset-item">
+                  <div class="dataset-info">
+                    <div class="dataset-name">Rice Production</div>
+                    <div class="dataset-file">2E4EVCP0.csv</div>
+                  </div>
+                  <div class="dataset-badge">
+                    <span class="badge bg-info" id="production-rows">37 years</span>
+                  </div>
                 </div>
-                <span class="badge bg-success rounded-pill" id="production-rows">37 years</span>
-              </div>
-              <div class="list-group-item d-flex justify-content-between align-items-center">
-                <div>
-                  <span class="fw-bold">Processed Training Data</span>
-                  <br><small class="text-muted">processed_rice_data.csv</small>
+                <div class="dataset-item">
+                  <div class="dataset-info">
+                    <div class="dataset-name">Processed Data</div>
+                    <div class="dataset-file">processed_rice_data.csv</div>
+                  </div>
+                  <div class="dataset-badge">
+                    <span class="badge bg-warning text-dark" id="processed-rows">108 records</span>
+                  </div>
                 </div>
-                <span class="badge bg-primary rounded-pill" id="processed-rows">108 records</span>
               </div>
             </div>
             
-            <h6 class="card-title mt-4">Upload New Data</h6>
-            <!-- Added enctype attribute to the form -->
-            <form id="data-upload-form" enctype="multipart/form-data">
-              <div class="mb-3">
-                <label for="data-type" class="form-label">Data Type</label>
-                <select class="form-select" id="data-type">
-                  <option value="weather">Weather Data</option>
-                  <option value="production">Rice Production Data</option>
-                  <option value="elevation">Elevation Data</option>
-                </select>
-              </div>
-              <div class="mb-3">
-                <label for="data-file" class="form-label">CSV File</label>
-                <input class="form-control" type="file" id="data-file" accept=".csv">
-                <div class="form-text">Supported format: CSV</div>
-              </div>
-              <div class="form-check mb-3">
-                <input class="form-check-input" type="checkbox" id="append-data" checked>
-                <label class="form-check-label" for="append-data">
-                  Append to existing data (uncheck to replace)
-                </label>
-              </div>
-              <button type="submit" class="btn btn-primary" id="upload-data-btn">
-                <i class="fas fa-upload me-2"></i>Upload & Process Data
-              </button>
-            </form>
-            
-            <div class="alert alert-info mt-3 d-none" id="upload-status"></div>
+            <!-- Upload Form -->
+            <div class="upload-section">
+              <h6 class="text-primary mb-3">
+                <i class="fas fa-cloud-upload-alt me-2"></i>Upload New Data
+              </h6>
+              <form id="data-upload-form" enctype="multipart/form-data">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="data-type" class="form-label">Data Type</label>
+                    <select class="form-select modern-input" id="data-type">
+                      <option value="weather">Weather Data</option>
+                      <option value="production">Rice Production</option>
+                      <option value="elevation">Elevation Data</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="data-file" class="form-label">CSV File</label>
+                    <input class="form-control modern-input" type="file" id="data-file" accept=".csv">
+                  </div>
+                  <div class="col-12">
+                    <div class="form-check modern-checkbox">
+                      <input class="form-check-input" type="checkbox" id="append-data" checked>
+                      <label class="form-check-label" for="append-data">
+                        Append to existing data (uncheck to replace)
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <button type="submit" class="btn btn-primary btn-modern w-100" id="upload-data-btn">
+                      <i class="fas fa-upload me-2"></i>Upload & Process Data
+                    </button>
+                  </div>
+                </div>
+              </form>
+              <div class="alert alert-info mt-3 d-none" id="upload-status"></div>
+            </div>
           </div>
         </div>
       </div>
       
-      <!-- Training Controls Panel (no changes) -->
-      <div class="col-md-6 mb-4">
-        <!-- Your existing code -->
-        <div class="card shadow-sm h-100">
-          <div class="card-header bg-success text-white">
-            <h5 class="my-0">Training Controls</h5>
+      <!-- Training Controls Panel -->
+      <div class="col-lg-6">
+        <div class="modern-card h-100">
+          <div class="card-header">
+            <div class="d-flex align-items-center">
+              <div class="header-icon bg-success">
+                <i class="fas fa-cogs"></i>
+              </div>
+              <div>
+                <h5 class="mb-0">Training Controls</h5>
+                <small class="text-muted">Configure and train your model</small>
+              </div>
+            </div>
           </div>
           <div class="card-body">
-            <p>Train the Random Forest model using historical weather and rice production data from Laguna.</p>
+            <p class="text-muted mb-4">
+              Train the Random Forest model using historical weather and rice production data from Laguna Province.
+            </p>
             
-            <div class="mb-3">
-              <label for="trees-input" class="form-label">Number of Trees</label>
-              <input type="range" class="form-range" id="trees-input" min="50" max="500" step="10" value="100">
-              <div class="d-flex justify-content-between">
-                <small>50 (Faster)</small>
-                <small id="trees-value">100 trees</small>
-                <small>500 (More Accurate)</small>
+            <!-- Model Parameters -->
+            <div class="parameter-section mb-4">
+              <h6 class="text-success mb-3">
+                <i class="fas fa-sliders-h me-2"></i>Model Parameters
+              </h6>
+              
+              <div class="parameter-item mb-3">
+                <label for="trees-input" class="form-label d-flex justify-content-between">
+                  <span>Number of Trees</span>
+                  <span class="text-primary" id="trees-value">100 trees</span>
+                </label>
+                <input type="range" class="form-range modern-range" id="trees-input" min="50" max="500" step="10" value="100">
+                <div class="range-labels">
+                  <small>50 (Faster)</small>
+                  <small>500 (More Accurate)</small>
+                </div>
               </div>
-            </div>
-            
-            <div class="mb-3">
-              <label for="test-size-input" class="form-label">Test Data Size</label>
-              <input type="range" class="form-range" id="test-size-input" min="10" max="40" value="20">
-              <div class="d-flex justify-content-between">
-                <small>10%</small>
-                <small id="test-size-value">20%</small>
-                <small>40%</small>
+              
+              <div class="parameter-item mb-3">
+                <label for="test-size-input" class="form-label d-flex justify-content-between">
+                  <span>Test Data Size</span>
+                  <span class="text-primary" id="test-size-value">20%</span>
+                </label>
+                <input type="range" class="form-range modern-range" id="test-size-input" min="10" max="40" value="20">
+                <div class="range-labels">
+                  <small>10%</small>
+                  <small id="test-size-value">20%</small>
+                  <small>40%</small>
+                </div>
               </div>
-            </div>
-            
-            <div class="form-check mb-3">
-              <input class="form-check-input" type="checkbox" id="hyperparameter-tuning" checked>
-              <label class="form-check-label" for="hyperparameter-tuning">
-                Enable Hyperparameter Tuning
-              </label>
-            </div>
-            
-            <h6 class="mt-4">Optional Land Elevation Data</h6>
-            <div class="input-group mb-3">
-              <span class="input-group-text">Laguna Elevation (m)</span>
-              <input type="number" class="form-control" id="elevation-input" value="42" min="0">
-              <button class="btn btn-outline-secondary" type="button" id="fetch-elevation-btn">
-                <i class="fas fa-mountain me-1"></i>Fetch
-              </button>
-            </div>
-            <div class="form-text mb-3">Default: 42m (Science Garden Station)</div>
-            
-            <div class="d-grid">
-              <button id="train-model-btn" class="btn btn-success">
-                <i class="fas fa-brain me-2"></i>Train Model
-              </button>
+              
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="hyperparameter-tuning" checked>
+                <label class="form-check-label" for="hyperparameter-tuning">
+                  Enable Hyperparameter Tuning
+                </label>
+              </div>
+              
+              <h6 class="mt-4">Optional Land Elevation Data</h6>
+              <div class="input-group mb-3">
+                <span class="input-group-text">Laguna Elevation (m)</span>
+                <input type="number" class="form-control" id="elevation-input" value="42" min="0">
+                <button class="btn btn-outline-secondary" type="button" id="fetch-elevation-btn">
+                  <i class="fas fa-mountain me-1"></i>Fetch
+                </button>
+              </div>
+              <div class="form-text mb-3">Default: 42m (Science Garden Station)</div>
+              
+              <div class="d-grid">
+                <button id="train-model-btn" class="btn btn-success">
+                  <i class="fas fa-brain me-2"></i>Train Model
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -161,283 +298,5 @@ import Footer from '../components/Footer.astro';
   
   <Footer slot="footer" />
 
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // Type-safe element selections
-      const treesInput = document.getElementById('trees-input') as HTMLInputElement;
-      const treesValue = document.getElementById('trees-value');
-      const testSizeInput = document.getElementById('test-size-input') as HTMLInputElement;
-      const testSizeValue = document.getElementById('test-size-value');
-      const elevationInput = document.getElementById('elevation-input') as HTMLInputElement;
-      const fetchElevationBtn = document.getElementById('fetch-elevation-btn');
-      const trainBtn = document.getElementById('train-model-btn') as HTMLButtonElement;
-      const logContent = document.getElementById('log-content');
-      const trainingStatus = document.getElementById('training-status');
-      const trainingProgress = document.getElementById('training-progress') as HTMLDivElement;
-      const hyperparameterTuning = document.getElementById('hyperparameter-tuning') as HTMLInputElement;
-      const dataUploadForm = document.getElementById('data-upload-form') as HTMLFormElement;
-      const uploadDataBtn = document.getElementById('upload-data-btn') as HTMLButtonElement;
-      const uploadStatus = document.getElementById('upload-status');
-      
-      // Update dataset statistics on page load
-      fetchDatasetStats();
-      
-      // Update range input displays (unchanged)
-      if (treesInput && treesValue) {
-        treesValue.textContent = `${treesInput.value} trees`;
-        treesInput.addEventListener('input', (e) => {
-          if (treesValue && e.target) {
-            treesValue.textContent = `${(e.target as HTMLInputElement).value} trees`;
-          }
-        });
-      }
-      
-      if (testSizeInput && testSizeValue) {
-        testSizeValue.textContent = `${testSizeInput.value}%`;
-        testSizeInput.addEventListener('input', (e) => {
-          if (testSizeValue && e.target) {
-            testSizeValue.textContent = `${(e.target as HTMLInputElement).value}%`;
-          }
-        });
-      }
-      
-      // Fetch elevation button handler (unchanged)
-      if (fetchElevationBtn && elevationInput) {
-        fetchElevationBtn.addEventListener('click', async () => {
-          try {
-            const lat = 14.2085; // Default Laguna latitude
-            const lng = 121.1746; // Default Laguna longitude
-            
-            // Show loading state
-            fetchElevationBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
-            fetchElevationBtn.setAttribute('disabled', 'true');
-            
-            // Call the OpenTopography API or similar
-            const response = await fetch(`https://api.open-elevation.com/api/v1/lookup?locations=${lat},${lng}`);
-            const data = await response.json();
-            
-            if (data && data.results && data.results[0]) {
-              elevationInput.value = Math.round(data.results[0].elevation).toString();
-            }
-          } catch (error) {
-            console.error('Error fetching elevation:', error);
-            // Default to Science Garden elevation if API fails
-            elevationInput.value = '42';
-          } finally {
-            // Restore button state
-            fetchElevationBtn.innerHTML = '<i class="fas fa-mountain me-1"></i>Fetch';
-            fetchElevationBtn.removeAttribute('disabled');
-          }
-        });
-      }
-      
-      // Handle data upload form - UPDATED with fix for Content-Type issue
-      if (dataUploadForm && uploadDataBtn && uploadStatus) {
-        dataUploadForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          
-          const dataTypeSelect = document.getElementById('data-type') as HTMLSelectElement;
-          const dataFileInput = document.getElementById('data-file') as HTMLInputElement;
-          const appendData = document.getElementById('append-data') as HTMLInputElement;
-          
-          if (!dataFileInput.files || dataFileInput.files.length === 0) {
-            showUploadStatus('Please select a file to upload', 'danger');
-            return;
-          }
-          
-          const file = dataFileInput.files[0];
-          const formData = new FormData();
-          formData.append('file', file);
-          formData.append('dataType', dataTypeSelect.value);
-          formData.append('appendData', appendData.checked.toString());
-          
-          // Show loading state
-          uploadDataBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Uploading...';
-          uploadDataBtn.setAttribute('disabled', 'true');
-          showUploadStatus('Uploading and processing data...', 'info');
-          
-          try {
-            // Modified fetch call to ensure proper handling of multipart/form-data
-            const response = await fetch('/api/upload-data', {
-              method: 'POST',
-              body: formData,
-            });
-            
-            const result = await response.json();
-            
-            if (response.ok) {
-              showUploadStatus(`${result.message}`, 'success');
-              // Refresh dataset statistics
-              fetchDatasetStats();
-            } else {
-              showUploadStatus(`Error: ${result.error}`, 'danger');
-            }
-          } catch (error) {
-            console.error('Upload error:', error);
-            showUploadStatus('Upload failed due to a server error', 'danger');
-          } finally {
-            // Restore button state
-            uploadDataBtn.innerHTML = '<i class="fas fa-upload me-2"></i>Upload & Process Data';
-            uploadDataBtn.removeAttribute('disabled');
-          }
-        });
-      }
-      
-      // Training functionality (unchanged)
-      if (trainBtn && logContent) {
-        trainBtn.addEventListener('click', async () => {
-          try {
-            // Update UI state
-            trainBtn.disabled = true;
-            if (trainingStatus) {
-              trainingStatus.textContent = 'Starting...';
-              trainingStatus.className = 'badge bg-warning';
-            }
-            logContent.innerHTML = '<p class="mb-1">• Initializing training process...</p>';
-            
-            // Get training parameters
-            const numTrees = treesInput ? parseInt(treesInput.value) : 100;
-            const testSize = testSizeInput ? parseInt(testSizeInput.value) / 100 : 0.2;
-            const enableTuning = hyperparameterTuning ? hyperparameterTuning.checked : true;
-            const elevation = elevationInput ? parseInt(elevationInput.value) : 42;
-            
-            // Start the training process
-            addLogMessage('Starting model training with the following parameters:');
-            addLogMessage(`- Number of trees: ${numTrees}`);
-            addLogMessage(`- Test data size: ${testSize * 100}%`);
-            addLogMessage(`- Hyperparameter tuning: ${enableTuning ? 'Enabled' : 'Disabled'}`);
-            addLogMessage(`- Land elevation: ${elevation} meters`);
-            addLogMessage('');
-            
-            // Initial state update
-            updateProgress(5, 'Initializing');
-            
-            // Connect to EventSource for streaming logs
-            const eventSource = new EventSource(`/api/train-model?trees=${numTrees}&test_size=${testSize}&tuning=${enableTuning}&elevation=${elevation}`);
-            
-            eventSource.onmessage = (event) => {
-              try {
-                const data = JSON.parse(event.data);
-                
-                if (data.type === 'log') {
-                  addLogMessage(data.message);
-                } else if (data.type === 'progress') {
-                  updateProgress(data.percentage, data.status);
-                } else if (data.type === 'complete') {
-                  addLogMessage('');
-                  addLogMessage('Training complete!');
-                  addLogMessage(`Model saved to: ${data.model_path}`);
-                  addLogMessage(`Training accuracy: ${data.accuracy}%`);
-                  updateProgress(100, 'Complete');
-                  if (trainingStatus) {
-                    trainingStatus.textContent = 'Completed';
-                    trainingStatus.className = 'badge bg-success';
-                  }
-                  eventSource.close();
-                  trainBtn.disabled = false;
-                } else if (data.type === 'error') {
-                  addLogMessage('');
-                  addLogMessage(`ERROR: ${data.message}`);
-                  if (trainingStatus) {
-                    trainingStatus.textContent = 'Failed';
-                    trainingStatus.className = 'badge bg-danger';
-                  }
-                  eventSource.close();
-                  trainBtn.disabled = false;
-                }
-              } catch (err) {
-                console.error('Error parsing event data:', err);
-              }
-            };
-            
-            eventSource.onerror = () => {
-              addLogMessage('Connection to server lost. Training may continue in the background.');
-              if (trainingStatus) {
-                trainingStatus.textContent = 'Disconnected';
-                trainingStatus.className = 'badge bg-warning';
-              }
-              eventSource.close();
-              trainBtn.disabled = false;
-            };
-            
-          } catch (error) {
-            addLogMessage(`Error: ${error instanceof Error ? error.message : String(error)}`);
-            if (trainingStatus) {
-              trainingStatus.textContent = 'Error';
-              trainingStatus.className = 'badge bg-danger';
-            }
-            trainBtn.disabled = false;
-          }
-        });
-      }
-      
-      // Helper functions (unchanged)
-      function addLogMessage(message: string): void {
-        if (!logContent) return;
-        
-        const lines = message.split('\n');
-        for (const line of lines) {
-          const p = document.createElement('p');
-          p.className = 'mb-1';
-          p.textContent = line.startsWith('•') ? line : `• ${line}`;
-          logContent.appendChild(p);
-        }
-        
-        // Auto-scroll to bottom
-        const logContainer = document.getElementById('log-container');
-        if (logContainer) {
-          logContainer.scrollTop = logContainer.scrollHeight;
-        }
-      }
-      
-      function updateProgress(percentage: number, status: string): void {
-        if (!trainingProgress) return;
-        
-        trainingProgress.style.width = `${percentage}%`;
-        trainingProgress.setAttribute('aria-valuenow', percentage.toString());
-        trainingProgress.textContent = `${status} (${percentage}%)`;
-      }
-      
-      function showUploadStatus(message: string, type: 'success' | 'danger' | 'info' | 'warning'): void {
-        if (!uploadStatus) return;
-        
-        uploadStatus.textContent = message;
-        uploadStatus.className = `alert alert-${type} mt-3`;
-        uploadStatus.classList.remove('d-none');
-        
-        // Auto-hide success messages after 5 seconds
-        if (type === 'success') {
-          setTimeout(() => {
-            uploadStatus.classList.add('d-none');
-          }, 5000);
-        }
-      }
-      
-      async function fetchDatasetStats(): Promise<void> {
-        try {
-          const response = await fetch('/api/dataset-stats');
-          const stats = await response.json();
-          
-          // Update dataset statistics in the UI
-          const weatherRows = document.getElementById('weather-rows');
-          const productionRows = document.getElementById('production-rows');
-          const processedRows = document.getElementById('processed-rows');
-          
-          if (weatherRows && stats.weather) {
-            weatherRows.textContent = `${stats.weather} records`;
-          }
-          
-          if (productionRows && stats.production) {
-            productionRows.textContent = `${stats.production} years`;
-          }
-          
-          if (processedRows && stats.processed) {
-            processedRows.textContent = `${stats.processed} records`;
-          }
-        } catch (error) {
-          console.error('Error fetching dataset stats:', error);
-        }
-      }
-    });
-  </script>
+  <script type="module" src="/src/scripts/training.ts"></script>
 </BaseLayout>

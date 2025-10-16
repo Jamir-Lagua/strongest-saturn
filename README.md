@@ -1,52 +1,129 @@
 # PALAYAN: Predictive Analysis and Learning AI for Agricultural Yield and Natural Disaster Risk Assessment
 
 ## Project Overview
-PALAYAN is an AI-powered system designed to predict rice yield and assess disaster risks in farming areas, specifically in Laguna. By utilizing Monte Carlo Simulation and Random Forest Regression, the system analyzes historical data to provide insights for farmers, agricultural experts, and policymakers.
+PALAYAN is an AI-powered system designed to predict rice yield and assess disaster risks in farming areas, specifically in Laguna, Philippines. By utilizing Monte Carlo Simulation and Random Forest Regression, the system analyzes historical data to provide insights for farmers, agricultural experts, and policymakers.
 
 ## Key Features
-✅ Predictive Analysis – Forecasts rice yield based on environmental and agricultural factors.  
-✅ Disaster Risk Assessment – Evaluates the potential impact of typhoons on farming areas.  
-✅ Machine Learning Model – Utilizes Random Forest Regression for accurate yield prediction.  
-✅ Data Processing – Implements MinMax Scaling, One-Hot Encoding, and IQR for outlier detection.  
-✅ Simulation Capability – Uses Monte Carlo Simulation to model various farming scenarios.  
-✅ User-Friendly Frontend – Built with Astro and Tailwind CSS (via CDN) for seamless UI.
+- **🌾 Rice Yield Prediction**: ML-based predictions using weather and environmental data
+- **🌪️ Typhoon Damage Simulation**: Interactive mapping and damage assessment
+- **📊 Real-time Weather Integration**: Live weather data for accurate forecasting  
+- **🗺️ NDVI Mapping**: Satellite imagery analysis for crop health monitoring
+- **📱 Modern Web Interface**: Responsive Astro.js frontend with dark theme support
 
-## Tech Stack
-**Frontend**: Astro, Tailwind CSS  
-**Backend**: Node.js (if applicable)  
-**Machine Learning**: Python (NumPy, Pandas, Scikit-learn)  
-**Database**: CSV-based datasets
+## Project Structure
+```
+strong-saturn/
+├── src/                          # Frontend source code
+│   ├── components/               # Astro components
+│   ├── pages/                    # Application pages
+│   ├── scripts/                  # JavaScript/TypeScript files
+│   └── styles/                   # CSS stylesheets
+├── api/                          # Python Flask API
+├── data/                         # Dataset files
+│   ├── external/                 # External data sources
+│   └── processed/                # Processed datasets
+├── models/                       # Trained ML models
+├── docs/                         # Documentation
+├── test-files/                   # Test and demo files
+├── exports/                      # Generated exports
+└── backup/                       # Backup files
+```
 
-## Installation & Setup
+## Quick Start
+
+### Prerequisites
+- Node.js 18+ 
+- Python 3.8+
+- Git
+
+### Installation
 1. **Clone the repository**
-    ```sh
-    git clone https://github.com/yourusername/palayan.git
-    cd palayan
-    ```
+   ```bash
+   git clone <repository-url>
+   cd strong-saturn
+   ```
 
-2. **Install dependencies**
-    ```sh
-    npm install  # Install Astro dependencies
-    ```
+2. **Install frontend dependencies**
+   ```bash
+   npm install
+   ```
 
-3. **Run the project**
-    ```sh
-    npm run dev  # Start the development server
-    ```
+3. **Install Python dependencies**
+   ```bash
+   pip install -r api/requirements.txt
+   ```
 
-## Dataset & Model Training
-**Data Format**: CSV files containing historical rice yield, weather conditions, and disaster records.
+4. **Start the development environment**
+   ```bash
+   # Option 1: Use the batch file (Windows)
+   start_palayan.bat
+   
+   # Option 2: Manual start
+   # Terminal 1 - Frontend
+   npm run dev
+   
+   # Terminal 2 - API Server  
+   python run_api.py
+   ```
 
-**Preprocessing**: Feature scaling, categorical encoding, and outlier detection.
+5. **Access the application**
+   - Frontend: http://localhost:4321
+   - API: http://localhost:5000
 
-**Model Training**: Implemented in Python using Random Forest Regression.
+## Features
+
+### 🌾 Agricultural Prediction System
+- **Weather-based Modeling**: Integration with PAGASA climate data
+- **Monte Carlo Simulation**: Risk assessment and yield forecasting
+- **Farm Location Analysis**: Laguna-specific agricultural insights
+
+### 🌪️ Disaster Risk Assessment  
+- **Interactive Typhoon Simulator**: Draw storm paths and assess damage
+- **Multi-factor Analysis**: Wind speed, rainfall, storm surge effects
+- **Recovery Time Estimation**: Crop resilience and adaptation suggestions
+
+### 🗺️ Geospatial Analysis
+- **NDVI Mapping**: Vegetation health monitoring
+- **Rice Farm Visualization**: Interactive maps of agricultural areas
+- **Real-time Data Integration**: Live weather and satellite data
+
+### 📊 Data Visualization
+- **Production Analytics**: National rice supply trends
+- **Interactive Charts**: Historical data analysis
+- **Risk Indicators**: Color-coded threat assessments
+
+## Technology Stack
+- **Frontend**: Astro.js, Bootstrap 5, Leaflet.js
+- **Backend**: Python Flask, scikit-learn
+- **Database**: CSV/JSON data files
+- **Mapping**: Leaflet, OpenStreetMap
+- **Charts**: Chart.js
+- **Styling**: Bootstrap + Custom CSS with dark theme
+
+## API Endpoints
+- `GET /test` - API health check
+- `POST /predict` - Crop loss prediction
+- `POST /api/typhoon-simulations` - Typhoon simulation management
+
+## Documentation
+- [API Integration Guide](docs/API_INTEGRATION.md)
+- [Weather System Documentation](docs/PHILIPPINES_WEATHER_SYSTEM.md)
+- [Development Recommendations](docs/recomendation.txt)
 
 ## Contributing
-We welcome contributions! Feel free to submit pull requests or report issues.
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Submit a pull request
+
+## Data Sources
+- **Weather Data**: DOST-PAGASA Climate Data
+- **Agricultural Data**: Philippine Statistics Authority (PSA)
+- **Satellite Imagery**: NASA MODIS, Sentinel-2
+- **Geographic Data**: OpenStreetMap
 
 ## License
-This project is licensed under the MIT License.
+© 2025 PALAYAN. All rights reserved.
 
----
-
-This README provides clarity on your project goals, technologies, and setup instructions. Let me know if you'd like any modifications! 🚀
+## Contact
+For questions and support, please refer to the documentation in the `docs/` folder.

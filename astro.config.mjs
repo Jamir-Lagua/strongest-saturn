@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  output: 'server', // Change this from 'static' to 'server'
+  output: 'static', // Static site generation - no adapter needed
   vite: {
     plugins: [tailwindcss()]
   }

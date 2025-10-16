@@ -1,0 +1,21 @@
+{
+  "best_params": {
+    "model__bootstrap": true,
+    "model__max_depth": 10,
+    "model__max_features": 0.7,
+    "model__min_samples_leaf": 3,
+    "model__min_samples_split": 9,
+    "model__n_estimators": 472
+  },
+  "best_cv_rmse": 4182.910881228065,
+  "test_metrics": {
+    "MAE": 1816.7104700954783,
+    "RMSE": 2593.446546333307,
+    "R2": 0.767067063887284
+  },
+  "scikit_learn_version": "1.7.0",
+  "iterations": 5,
+  "cv_folds": 3,
+  "random_state": 42,
+  "n_samples": 115
+}
