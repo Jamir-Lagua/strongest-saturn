@@ -1,0 +1,302 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/training.css';
+---
+
+<BaseLayout title="PALAYAN - Model Training & Data Management">
+  <Header />
+  
+  <!-- Hero Section -->
+  <section class="hero-training py-5">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <h1 class="display-5 fw-bold text-white mb-3">
+            <i class="fas fa-brain text-warning me-3"></i>
+            AI Model Training Center
+          </h1>
+          <p class="lead text-white-50 mb-4">
+            Train and manage machine learning models for rice yield prediction using advanced data science techniques and real-time weather analytics.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+              <i class="fas fa-robot me-1"></i>Random Forest
+            </span>
+            <span class="badge bg-info text-dark px-3 py-2 rounded-pill">
+              <i class="fas fa-cloud-rain me-1"></i>Weather Data
+            </span>
+            <span class="badge bg-light text-dark px-3 py-2 rounded-pill">
+              <i class="fas fa-seedling me-1"></i>Rice Production
+            </span>
+          </div>
+        </div>
+        <div class="col-lg-4 text-center">
+          <div class="training-stats">
+            <div class="stat-card">
+              <div class="stat-number" id="total-records">0</div>
+              <div class="stat-label">Training Records</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container py-5">
+    <!-- Quick Stats Dashboard -->
+    <div class="row mb-5">
+      <div class="col-12">
+        <div class="stats-dashboard">
+          <div class="row g-4">
+            <div class="col-md-3">
+              <div class="stat-item">
+                <div class="stat-icon bg-primary">
+                  <i class="fas fa-cloud-rain"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value" id="weather-count">144</div>
+                  <div class="stat-title">Weather Records</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="stat-item">
+                <div class="stat-icon bg-success">
+                  <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value" id="production-count">37</div>
+                  <div class="stat-title">Production Years</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="stat-item">
+                <div class="stat-icon bg-warning">
+                  <i class="fas fa-database"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value" id="processed-count">108</div>
+                  <div class="stat-title">Processed Records</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="stat-item">
+                <div class="stat-icon bg-info">
+                  <i class="fas fa-brain"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value">RF</div>
+                  <div class="stat-title">Model Type</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Data Management Panel -->
+      <div class="col-lg-6">
+        <div class="modern-card h-100">
+          <div class="card-header">
+            <div class="d-flex align-items-center">
+              <div class="header-icon bg-primary">
+                <i class="fas fa-database"></i>
+              </div>
+              <div>
+                <h5 class="mb-0">Dataset Management</h5>
+                <small class="text-muted">Upload and manage training data</small>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Current Datasets -->
+            <div class="mb-4">
+              <h6 class="text-primary mb-3">
+                <i class="fas fa-folder-open me-2"></i>Current Datasets
+              </h6>
+              <div class="dataset-list">
+                <div class="dataset-item">
+                  <div class="dataset-info">
+                    <div class="dataset-name">Weather Data</div>
+                    <div class="dataset-file">Science-Garden-Monthly-Data.csv</div>
+                  </div>
+                  <div class="dataset-badge">
+                    <span class="badge bg-success" id="weather-rows">144 records</span>
+                  </div>
+                </div>
+                <div class="dataset-item">
+                  <div class="dataset-info">
+                    <div class="dataset-name">Rice Production</div>
+                    <div class="dataset-file">2E4EVCP0.csv</div>
+                  </div>
+                  <div class="dataset-badge">
+                    <span class="badge bg-info" id="production-rows">37 years</span>
+                  </div>
+                </div>
+                <div class="dataset-item">
+                  <div class="dataset-info">
+                    <div class="dataset-name">Processed Data</div>
+                    <div class="dataset-file">processed_rice_data.csv</div>
+                  </div>
+                  <div class="dataset-badge">
+                    <span class="badge bg-warning text-dark" id="processed-rows">108 records</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Upload Form -->
+            <div class="upload-section">
+              <h6 class="text-primary mb-3">
+                <i class="fas fa-cloud-upload-alt me-2"></i>Upload New Data
+              </h6>
+              <form id="data-upload-form" enctype="multipart/form-data">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="data-type" class="form-label">Data Type</label>
+                    <select class="form-select modern-input" id="data-type">
+                      <option value="weather">Weather Data</option>
+                      <option value="production">Rice Production</option>
+                      <option value="elevation">Elevation Data</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="data-file" class="form-label">CSV File</label>
+                    <input class="form-control modern-input" type="file" id="data-file" accept=".csv">
+                  </div>
+                  <div class="col-12">
+                    <div class="form-check modern-checkbox">
+                      <input class="form-check-input" type="checkbox" id="append-data" checked>
+                      <label class="form-check-label" for="append-data">
+                        Append to existing data (uncheck to replace)
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <button type="submit" class="btn btn-primary btn-modern w-100" id="upload-data-btn">
+                      <i class="fas fa-upload me-2"></i>Upload & Process Data
+                    </button>
+                  </div>
+                </div>
+              </form>
+              <div class="alert alert-info mt-3 d-none" id="upload-status"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Training Controls Panel -->
+      <div class="col-lg-6">
+        <div class="modern-card h-100">
+          <div class="card-header">
+            <div class="d-flex align-items-center">
+              <div class="header-icon bg-success">
+                <i class="fas fa-cogs"></i>
+              </div>
+              <div>
+                <h5 class="mb-0">Training Controls</h5>
+                <small class="text-muted">Configure and train your model</small>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="text-muted mb-4">
+              Train the Random Forest model using historical weather and rice production data from Laguna Province.
+            </p>
+            
+            <!-- Model Parameters -->
+            <div class="parameter-section mb-4">
+              <h6 class="text-success mb-3">
+                <i class="fas fa-sliders-h me-2"></i>Model Parameters
+              </h6>
+              
+              <div class="parameter-item mb-3">
+                <label for="trees-input" class="form-label d-flex justify-content-between">
+                  <span>Number of Trees</span>
+                  <span class="text-primary" id="trees-value">100 trees</span>
+                </label>
+                <input type="range" class="form-range modern-range" id="trees-input" min="50" max="500" step="10" value="100">
+                <div class="range-labels">
+                  <small>50 (Faster)</small>
+                  <small>500 (More Accurate)</small>
+                </div>
+              </div>
+              
+              <div class="parameter-item mb-3">
+                <label for="test-size-input" class="form-label d-flex justify-content-between">
+                  <span>Test Data Size</span>
+                  <span class="text-primary" id="test-size-value">20%</span>
+                </label>
+                <input type="range" class="form-range modern-range" id="test-size-input" min="10" max="40" value="20">
+                <div class="range-labels">
+                  <small>10%</small>
+                  <small id="test-size-value">20%</small>
+                  <small>40%</small>
+                </div>
+              </div>
+              
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="hyperparameter-tuning" checked>
+                <label class="form-check-label" for="hyperparameter-tuning">
+                  Enable Hyperparameter Tuning
+                </label>
+              </div>
+              
+              <h6 class="mt-4">Optional Land Elevation Data</h6>
+              <div class="input-group mb-3">
+                <span class="input-group-text">Laguna Elevation (m)</span>
+                <input type="number" class="form-control" id="elevation-input" value="42" min="0">
+                <button class="btn btn-outline-secondary" type="button" id="fetch-elevation-btn">
+                  <i class="fas fa-mountain me-1"></i>Fetch
+                </button>
+              </div>
+              <div class="form-text mb-3">Default: 42m (Science Garden Station)</div>
+              
+              <div class="d-grid">
+                <button id="train-model-btn" class="btn btn-success">
+                  <i class="fas fa-brain me-2"></i>Train Model
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Training Log Panel (no changes) -->
+    <div class="row">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Training Logs</h5>
+            <div>
+              <span id="training-status" class="badge bg-secondary">Idle</span>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div id="log-container" class="bg-dark text-light p-3" style="height: 400px; overflow-y: auto; font-family: monospace; font-size: 0.9rem;">
+              <div id="log-content">
+                <p class="mb-1">• System ready. Click "Train Model" to begin training.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="progress" style="height: 20px;">
+              <div id="training-progress" class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <Footer slot="footer" />
+
+  <script type="module" src="/src/scripts/training.ts"></script>
+</BaseLayout>

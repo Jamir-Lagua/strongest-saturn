@@ -1,0 +1,343 @@
+/* Typhoon Animation Styles */
+
+/* Realistic Typhoon Eye Animation */
+.typhoon-eye-realistic {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.typhoon-eye-container {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.typhoon-spiral {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.7) 15%,
+    rgba(139, 0, 0, 0.8) 25%,
+    rgba(255, 69, 0, 0.9) 40%,
+    rgba(255, 140, 0, 0.7) 60%,
+    rgba(255, 215, 0, 0.5) 80%,
+    rgba(255, 255, 255, 0.2) 100%
+  );
+  animation: typhoon-rotation linear infinite;
+  box-shadow: 
+    0 0 20px rgba(255, 69, 0, 0.8),
+    0 0 40px rgba(255, 140, 0, 0.6),
+    0 0 60px rgba(255, 215, 0, 0.4);
+}
+
+.eye-wall {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    0 0 10px rgba(255, 255, 255, 0.8),
+    inset 0 0 5px rgba(0, 0, 0, 0.1);
+}
+
+.spiral-bands {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255, 69, 0, 0.3) 45deg,
+    transparent 90deg,
+    rgba(255, 140, 0, 0.4) 135deg,
+    transparent 180deg,
+    rgba(255, 69, 0, 0.3) 225deg,
+    transparent 270deg,
+    rgba(255, 140, 0, 0.4) 315deg,
+    transparent 360deg
+  );
+  animation: spiral-bands-rotation linear infinite;
+}
+
+.typhoon-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  color: #fff;
+  font-size: 16px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+  animation: center-pulse 2s ease-in-out infinite;
+}
+
+.typhoon-info-box {
+  position: absolute;
+  top: -45px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.85);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.typhoon-name {
+  font-weight: bold;
+  color: #FFD700;
+  margin-bottom: 2px;
+}
+
+.wind-speed {
+  color: #FF4500;
+  font-weight: bold;
+}
+
+.category {
+  color: #FF6B6B;
+  font-size: 10px;
+}
+
+.pressure {
+  color: #87CEEB;
+  font-size: 10px;
+}
+
+/* Animation Keyframes */
+@keyframes typhoon-rotation {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spiral-bands-rotation {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes center-pulse {
+  0%, 100% { 
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  50% { 
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+/* Wind Speed Zones */
+.wind-speed-zone {
+  transition: all 0.3s ease;
+}
+
+.wind-zone-popup {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.wind-zone-popup h6 {
+  margin: 0 0 8px 0;
+  color: #333;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.wind-zone-popup p {
+  margin: 4px 0;
+  font-size: 12px;
+}
+
+/* Typhoon Path */
+.typhoon-path-line {
+  stroke-dasharray: 10, 5;
+  animation: path-dash 2s linear infinite;
+}
+
+@keyframes path-dash {
+  to {
+    stroke-dashoffset: -15;
+  }
+}
+
+.path-point-popup {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Control Panel Enhancements */
+.simulation-controls {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.control-group {
+  margin-bottom: 15px;
+}
+
+.control-group:last-child {
+  margin-bottom: 0;
+}
+
+.btn-typhoon {
+  background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+  border: none;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+}
+
+.btn-typhoon:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(255, 107, 107, 0.4);
+}
+
+.btn-typhoon:disabled {
+  background: #cccccc;
+  box-shadow: none;
+  transform: none;
+}
+
+.form-range-typhoon {
+  accent-color: #FF6B6B;
+}
+
+.progress-typhoon {
+  height: 8px;
+  background-color: rgba(255, 107, 107, 0.2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-typhoon::-webkit-progress-bar {
+  background-color: rgba(255, 107, 107, 0.2);
+  border-radius: 4px;
+}
+
+.progress-typhoon::-webkit-progress-value {
+  background: linear-gradient(90deg, #FF6B6B, #FF8E53);
+  border-radius: 4px;
+}
+
+/* Legend Enhancements */
+.typhoon-legend {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  padding: 15px;
+  font-size: 12px;
+  line-height: 1.4;
+  max-width: 200px;
+}
+
+.legend-title {
+  font-weight: bold;
+  font-size: 14px;
+  margin-bottom: 10px;
+  color: #333;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  padding-bottom: 5px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.legend-color {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  margin-right: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.legend-text {
+  color: #555;
+  font-size: 11px;
+}
+
+/* Dark theme adjustments */
+@media (prefers-color-scheme: dark) {
+  .simulation-controls,
+  .typhoon-legend {
+    background: rgba(30, 30, 30, 0.95);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+  
+  .legend-title {
+    color: #fff;
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+  
+  .legend-text {
+    color: #ccc;
+  }
+  
+  .wind-zone-popup {
+    background: rgba(30, 30, 30, 0.95);
+    color: #fff;
+  }
+  
+  .wind-zone-popup h6 {
+    color: #fff;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .typhoon-eye-container {
+    width: 80px;
+    height: 80px;
+  }
+  
+  .typhoon-spiral {
+    width: 70px;
+    height: 70px;
+  }
+  
+  .typhoon-info-box {
+    font-size: 9px;
+    padding: 6px 8px;
+    top: -35px;
+  }
+  
+  .typhoon-center {
+    font-size: 12px;
+  }
+  
+  .simulation-controls {
+    width: 100%;
+    max-width: none;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 8px 8px 0 0;
+  }
+}

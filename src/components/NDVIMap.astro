@@ -1,0 +1,396 @@
+<!-- Rice Field Monitoring System Section -->
+<section id="integrated-map-section" class="map-section">
+    <div class="container-fluid py-5">
+        <!-- Section Header -->
+        <div class="text-center mb-4">
+            <h2 class="section-title">
+                <i class="fas fa-satellite-dish me-2 text-success"></i>
+                Rice Field Monitoring System
+            </h2>
+            <p class="section-subtitle">
+                Interactive NDVI vegetation health analysis and real-time weather monitoring 
+                specifically focused on <strong>Laguna Province</strong> rice farming areas.
+            </p>
+        </div>
+
+        <!-- Map Controls & Info -->
+        <div class="row mb-3">
+            <div class="col-md-8">
+                <div class="map-info-panel">
+                    <h6><i class="fas fa-info-circle text-primary me-1"></i>Map Features</h6>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <ul class="feature-list">
+                                <li><span class="feature-icon">🌱</span> NDVI Vegetation Analysis</li>
+                                <li><span class="feature-icon">🌤️</span> Real-time Weather Data</li>
+                            </ul>
+                        </div>
+                        <div class="col-sm-6">
+                            <ul class="feature-list">
+                                <li><span class="feature-icon">📍</span> Laguna Municipalities</li>
+                                <li><span class="feature-icon">🗺️</span> Province Boundary</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="map-legend-panel">
+                    <h6><i class="fas fa-palette text-success me-1"></i>NDVI Legend</h6>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #006400;"></span>
+                            <small>Dense Vegetation (0.7-1.0)</small>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #32CD32;"></span>
+                            <small>Healthy Crops (0.5-0.7)</small>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #FFFF00;"></span>
+                            <small>Sparse Vegetation (0.1-0.3)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Map -->
+        <div class="row justify-content-center">
+            <div class="col-12">
+                <div class="map-container">
+                    <iframe 
+                        src="/laguna_rice_map.html" 
+                        class="interactive-map"
+                        title="Laguna Province Rice Field Monitoring Map - NDVI and Weather Data"
+                        loading="lazy">
+                    </iframe>
+                    
+                    <!-- Map Overlay Info -->
+                    <div class="map-overlay-info">
+                        <div class="overlay-item">
+                            <i class="fas fa-map-marker-alt text-primary"></i>
+                            <span>Click markers for weather details</span>
+                        </div>
+                        <div class="overlay-item">
+                            <i class="fas fa-layer-group text-success"></i>
+                            <span>Toggle layers in top-right panel</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Navigation -->
+        <div class="row mb-3">
+            <div class="col-12 text-center">
+                <div class="map-navigation">
+                    <a href="/laguna_rice_map.html" target="_blank" class="btn btn-primary me-2">
+                        <i class="fas fa-external-link-alt me-1"></i>
+                        Open Full Map
+                    </a>
+                    <a href="/laguna_ndvi.html" target="_blank" class="btn btn-outline-success">
+                        <i class="fas fa-leaf me-1"></i>
+                        NDVI Analysis Only
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats Row -->
+        <div class="row mt-4 g-3">
+            <div class="col-md-3">
+                <div class="quick-stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h6>NDVI Coverage</h6>
+                        <p>Laguna Province</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="quick-stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-thermometer-half"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h6>Weather Stations</h6>
+                        <p>5 Active Locations</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="quick-stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h6>Data Update</h6>
+                        <p>Real-time</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="quick-stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-satellite"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h6>Data Source</h6>
+                        <p>Google Earth Engine</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+/* Map Section Styles */
+.map-section {
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    position: relative;
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+}
+
+.section-subtitle {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+/* Info Panels */
+.map-info-panel,
+.map-legend-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1rem;
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-base);
+}
+
+.map-info-panel:hover,
+.map-legend-panel:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+}
+
+.map-info-panel h6,
+.map-legend-panel h6 {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--text-primary);
+}
+
+.feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.feature-list li {
+    display: flex;
+    align-items: center;
+    padding: 0.25rem 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.feature-icon {
+    margin-right: 0.5rem;
+    font-size: 1rem;
+}
+
+/* Legend Items */
+.legend-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.legend-color {
+    width: 16px;
+    height: 12px;
+    border-radius: 2px;
+    border: 1px solid var(--border-color);
+}
+
+/* Map Container */
+.map-container {
+    position: relative;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+}
+
+.interactive-map {
+    width: 100%;
+    height: 700px;
+    border: none;
+    display: block;
+}
+
+/* Map Overlay Info */
+.map-overlay-info {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+}
+
+.overlay-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+}
+
+.overlay-item i {
+    font-size: 0.875rem;
+}
+
+/* Quick Stats Cards */
+.quick-stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all var(--transition-base);
+    height: 100%;
+}
+
+.quick-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+}
+
+.quick-stat-card .stat-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.125rem;
+    flex-shrink: 0;
+}
+
+.quick-stat-card:hover .stat-icon {
+    background: var(--primary);
+    color: white;
+    transform: scale(1.1);
+}
+
+.stat-content h6 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.25rem 0;
+}
+
+.stat-content p {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* Map Navigation */
+.map-navigation {
+    background: var(--bg-card);
+    padding: 1rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    display: inline-block;
+}
+
+.map-navigation .btn {
+    font-size: 0.875rem;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+}
+
+.map-navigation .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .section-title {
+        font-size: 1.75rem;
+    }
+    
+    .interactive-map {
+        height: 500px;
+    }
+    
+    .map-overlay-info {
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+        flex-direction: row;
+        justify-content: space-around;
+    }
+    
+    .overlay-item {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.25rem;
+    }
+    
+    .feature-list {
+        margin-bottom: 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .interactive-map {
+        height: 400px;
+    }
+    
+    .quick-stat-card {
+        padding: 0.75rem;
+    }
+    
+    .map-info-panel,
+    .map-legend-panel {
+        margin-bottom: 1rem;
+    }
+}
+</style>

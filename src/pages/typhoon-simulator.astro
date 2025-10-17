@@ -1,0 +1,432 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/typhoon-simulator.css';
+import '../styles/typhoon-animation.css';
+---
+
+<BaseLayout title="PALAYAN - Typhoon Simulation">
+  <Header slot="header" />
+  
+  <!-- Hero Section -->
+  <section class="typhoon-hero py-5">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <h1 class="display-5 fw-bold text-white mb-3">
+            <i class="fas fa-hurricane text-danger me-3"></i>
+            Typhoon Impact Simulator
+          </h1>
+          <p class="lead text-white-50 mb-4">
+            Create and analyze typhoon simulations to predict crop damage and plan disaster preparedness for rice farming areas in Laguna.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <span class="badge bg-danger text-white px-3 py-2 rounded-pill">
+              <i class="fas fa-hurricane me-1"></i>Storm Tracking
+            </span>
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+              <i class="fas fa-exclamation-triangle me-1"></i>Damage Assessment
+            </span>
+            <span class="badge bg-info text-white px-3 py-2 rounded-pill">
+              <i class="fas fa-save me-1"></i>Simulation Records
+            </span>
+          </div>
+        </div>
+        <div class="col-lg-4 text-center">
+          <div class="simulation-status">
+            <div class="status-card">
+              <div class="status-number" id="active-simulations">0</div>
+              <div class="status-label">Active Simulations</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-fluid py-4">
+    <div class="row">
+      <!-- Map Section -->
+      <div class="col-lg-8">
+        <div class="card modern-card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+              <i class="fas fa-map me-2"></i>Interactive Typhoon Map
+            </h5>
+            <div class="map-controls">
+              <button class="btn btn-outline-primary btn-sm me-2" id="clear-typhoon">
+                <i class="fas fa-eraser me-1"></i>Clear
+              </button>
+              <button class="btn btn-success btn-sm" id="save-simulation">
+                <i class="fas fa-save me-1"></i>Save Simulation
+              </button>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div id="typhoon-map" class="typhoon-map-container"></div>
+            
+            <!-- Map Legend -->
+            <div class="map-legend">
+              <h6><i class="fas fa-info-circle me-1"></i>Legend</h6>
+              <div class="legend-items">
+                <div class="legend-item">
+                  <div class="legend-color" style="background: #dc3545;"></div>
+                  <span>Typhoon Path</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-color" style="background: #28a745;"></div>
+                  <span>Rice Fields</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-color" style="background: #ffc107;"></div>
+                  <span>Moderate Risk</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-color" style="background: #fd7e14;"></div>
+                  <span>High Risk</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-color" style="background: #dc3545;"></div>
+                  <span>Critical Risk</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Control Panel -->
+      <div class="col-lg-4">
+        <div class="row g-4">
+          <!-- Typhoon Selection and Animation Controls -->
+          <div class="col-12">
+            <div class="card modern-card simulation-controls">
+              <div class="card-header">
+                <h5 class="mb-0">
+                  <i class="fas fa-hurricane me-2"></i>Zoom Earth Style Typhoon Simulator
+                </h5>
+              </div>
+              <div class="card-body">
+                <!-- Typhoon Selection -->
+                <div class="control-group">
+                  <label for="typhoon-selector" class="form-label fw-bold">Select Typhoon</label>
+                  <select class="form-select" id="typhoon-selector">
+                    <option value="">-- Select a Typhoon --</option>
+                    <option value="yolanda">Typhoon Yolanda (Haiyan) 2013</option>
+                    <option value="odette">Typhoon Odette (Rai) 2021</option>
+                    <option value="rolly">Typhoon Rolly (Goni) 2020</option>
+                  </select>
+                </div>
+
+                <!-- Animation Controls -->
+                <div class="control-group">
+                  <label class="form-label fw-bold">Animation Controls</label>
+                  <div class="d-flex gap-2 mb-3">
+                    <button type="button" class="btn btn-typhoon" id="play-btn">
+                      <i class="fas fa-play me-1"></i>Play
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="pause-btn" disabled>
+                      <i class="fas fa-pause me-1"></i>Pause
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" id="reset-btn" disabled>
+                      <i class="fas fa-redo me-1"></i>Reset
+                    </button>
+                  </div>
+                  
+                  <!-- Speed Control -->
+                  <div class="mb-3">
+                    <label for="speed-slider" class="form-label">
+                      Animation Speed: <span id="speed-display">1x speed</span>
+                    </label>
+                    <input type="range" class="form-range form-range-typhoon" id="speed-slider" 
+                           min="0.5" max="3" value="1" step="0.5">
+                  </div>
+                  
+                  <!-- Progress Bar -->
+                  <div class="mb-3">
+                    <label class="form-label">Progress: <span id="progress-text">0/0 frames</span></label>
+                    <progress class="progress-typhoon w-100" id="animation-progress" value="0" max="100"></progress>
+                  </div>
+                  
+                  <!-- Current Time Display -->
+                  <div class="text-center">
+                    <div class="badge bg-info text-white px-3 py-2">
+                      <i class="fas fa-clock me-1"></i>
+                      <span id="current-time">No typhoon selected</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Custom Path Creation -->
+                <div class="control-group">
+                  <label class="form-label fw-bold">Custom Typhoon Path</label>
+                  <div class="d-flex gap-2 mb-3">
+                    <button type="button" class="btn btn-outline-primary" id="create-path-btn">
+                      <i class="fas fa-pencil-alt me-1"></i>Create Path
+                    </button>
+                    <button type="button" class="btn btn-success" id="finish-path-btn" disabled>
+                      <i class="fas fa-check me-1"></i>Finish
+                    </button>
+                    <button type="button" class="btn btn-outline-danger" id="clear-path-btn">
+                      <i class="fas fa-trash me-1"></i>Clear
+                    </button>
+                  </div>
+                  
+                  <!-- Wind Speed Control for Custom Path -->
+                  <div class="mb-3">
+                    <label for="custom-wind-speed" class="form-label">
+                      Wind Speed for Points: <span id="wind-speed-display">150 km/h</span>
+                    </label>
+                    <input type="range" class="form-range form-range-typhoon" id="custom-wind-speed" 
+                           min="60" max="300" value="150" step="10">
+                  </div>
+                  
+                  <div class="text-center">
+                    <small class="text-muted" id="path-status">Path points: 0</small>
+                  </div>
+                </div>
+
+                <!-- Real-Time Simulation -->
+                <div class="control-group">
+                  <label class="form-label fw-bold">Real-Time Simulation</label>
+                  <div class="d-flex gap-2 mb-3">
+                    <button type="button" class="btn btn-warning" id="realtime-btn">
+                      <i class="fas fa-broadcast-tower me-1"></i>Start Real-Time
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="stop-realtime-btn" disabled>
+                      <i class="fas fa-stop me-1"></i>Stop
+                    </button>
+                  </div>
+                  <div class="text-center">
+                    <small class="text-muted">Simulates 3 hours every 5 seconds</small>
+                  </div>
+                </div>
+
+                <!-- Layer Controls -->
+                <div class="control-group">
+                  <label class="form-label fw-bold">Display Layers</label>
+                  <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="show-wind-zones" checked>
+                    <label class="form-check-label" for="show-wind-zones">
+                      <i class="fas fa-circle text-danger me-1"></i>Wind Speed Zones
+                    </label>
+                  </div>
+                  <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="show-damage-heatmap" checked>
+                    <label class="form-check-label" for="show-damage-heatmap">
+                      <i class="fas fa-fire text-warning me-1"></i>Damage Heatmap
+                    </label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="show-pressure-system">
+                    <label class="form-check-label" for="show-pressure-system">
+                      <i class="fas fa-arrows-alt text-info me-1"></i>Pressure System
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-time Damage Assessment -->
+          <div class="col-12">
+            <div class="card modern-card">
+              <div class="card-header">
+                <h5 class="mb-0">
+                  <i class="fas fa-chart-line me-2"></i>Real-time Damage Assessment
+                </h5>
+              </div>
+              <div class="card-body">
+                <div id="damage-summary" class="damage-summary">
+                  <div class="text-center text-muted py-4">
+                    <i class="fas fa-info-circle fa-2x mb-2"></i>
+                    <p>Create a typhoon simulation to see damage assessment</p>
+                  </div>
+                </div>
+
+                <!-- Damage Statistics -->
+                <div id="damage-stats" class="damage-statistics mb-4">
+                  <!-- Will be populated by JavaScript -->
+                </div>
+                
+                <div id="damage-details" class="damage-details d-none">
+                  <div class="stat-item mb-3">
+                    <div class="d-flex justify-content-between">
+                      <span>Total Affected Area:</span>
+                      <strong id="affected-area">0 hectares</strong>
+                    </div>
+                  </div>
+                  
+                  <div class="stat-item mb-3">
+                    <div class="d-flex justify-content-between">
+                      <span>Estimated Crop Loss:</span>
+                      <strong id="crop-loss" class="text-danger">0%</strong>
+                    </div>
+                  </div>
+                  
+                  <div class="stat-item mb-3">
+                    <div class="d-flex justify-content-between">
+                      <span>Economic Impact:</span>
+                      <strong id="economic-impact" class="text-warning">₱0</strong>
+                    </div>
+                  </div>
+                  
+                  <div class="risk-breakdown mt-4">
+                    <h6>Risk Breakdown</h6>
+                    <div class="progress-stack">
+                      <div class="progress mb-2" style="height: 20px;">
+                        <div class="progress-bar bg-success" id="low-risk-bar" style="width: 0%"></div>
+                        <div class="progress-bar bg-warning" id="moderate-risk-bar" style="width: 0%"></div>
+                        <div class="progress-bar bg-danger" id="high-risk-bar" style="width: 0%"></div>
+                      </div>
+                      <div class="d-flex justify-content-between small">
+                        <span><span class="badge bg-success">Low</span> <span id="low-risk-percent">0%</span></span>
+                        <span><span class="badge bg-warning">Moderate</span> <span id="moderate-risk-percent">0%</span></span>
+                        <span><span class="badge bg-danger">High</span> <span id="high-risk-percent">0%</span></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simulation History -->
+          <div class="col-12">
+            <div class="card modern-card">
+              <div class="card-header">
+                <h5 class="mb-0">
+                  <i class="fas fa-history me-2"></i>Simulation History
+                </h5>
+              </div>
+              <div class="card-body">
+                <div id="simulation-history" class="simulation-history">
+                  <div class="text-center text-muted py-3">
+                    <i class="fas fa-clock fa-2x mb-2"></i>
+                    <p>No simulations saved yet</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Advanced Damage Calculator -->
+          <div class="col-12">
+            <div class="card modern-card">
+              <div class="card-header">
+                <h5 class="mb-0">
+                  <i class="fas fa-calculator me-2"></i>Advanced Damage Analysis
+                </h5>
+              </div>
+              <div class="card-body">
+                <div class="calculator-form">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label for="crop-stage" class="form-label">Crop Stage</label>
+                      <select class="form-select modern-input" id="crop-stage">
+                        <option value="seedling">Seedling (0-20 days)</option>
+                        <option value="tillering">Tillering (21-45 days)</option>
+                        <option value="booting" selected>Booting (46-65 days)</option>
+                        <option value="flowering">Flowering (66-85 days)</option>
+                        <option value="ripening">Ripening (86-120 days)</option>
+                      </select>
+                    </div>
+                    
+                    <div class="col-md-6">
+                      <label for="rice-variety" class="form-label">Rice Variety</label>
+                      <select class="form-select modern-input" id="rice-variety">
+                        <option value="lowland">Lowland Rice</option>
+                        <option value="upland" selected>Upland Rice</option>
+                        <option value="deepwater">Deepwater Rice</option>
+                        <option value="hybrid">Hybrid Varieties</option>
+                      </select>
+                    </div>
+                    
+                    <div class="col-md-6">
+                      <label for="soil-drainage" class="form-label">Soil Drainage</label>
+                      <select class="form-select modern-input" id="soil-drainage">
+                        <option value="poor">Poor Drainage</option>
+                        <option value="moderate" selected>Moderate Drainage</option>
+                        <option value="good">Good Drainage</option>
+                        <option value="excellent">Excellent Drainage</option>
+                      </select>
+                    </div>
+                    
+                    <div class="col-md-6">
+                      <label for="farm-elevation" class="form-label">Farm Elevation (m)</label>
+                      <input type="number" class="form-control modern-input" id="farm-elevation" 
+                             value="42" min="0" max="500">
+                    </div>
+                    
+                    <div class="col-12">
+                      <button type="button" class="btn btn-info w-100" id="calculate-detailed-damage">
+                        <i class="fas fa-calculator me-2"></i>Calculate Detailed Damage
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                
+                <div id="detailed-results" class="detailed-results mt-4 d-none">
+                  <hr>
+                  <h6><i class="fas fa-chart-pie me-2"></i>Detailed Analysis</h6>
+                  
+                  <div class="row g-3 mt-2">
+                    <div class="col-md-6">
+                      <div class="result-card">
+                        <div class="result-title">Wind Damage</div>
+                        <div class="result-value" id="wind-damage-percent">0%</div>
+                        <div class="result-description">Physical crop damage from strong winds</div>
+                      </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                      <div class="result-card">
+                        <div class="result-title">Flood Damage</div>
+                        <div class="result-value" id="flood-damage-percent">0%</div>
+                        <div class="result-description">Damage from waterlogging and flooding</div>
+                      </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                      <div class="result-card">
+                        <div class="result-title">Salt Intrusion</div>
+                        <div class="result-value" id="salt-damage-percent">0%</div>
+                        <div class="result-description">Soil salinity from storm surge</div>
+                      </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                      <div class="result-card">
+                        <div class="result-title">Recovery Time</div>
+                        <div class="result-value" id="recovery-time">0 days</div>
+                        <div class="result-description">Estimated time to restore productivity</div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="adaptation-suggestions mt-4">
+                    <h6><i class="fas fa-lightbulb me-2"></i>Adaptation Suggestions</h6>
+                    <div id="suggestions-list" class="suggestions-list">
+                      <!-- Suggestions will be populated by JavaScript -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<!-- Include Leaflet CSS and JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+
+<!-- Load the enhanced typhoon simulation script -->
+<script type="module" src="/src/scripts/typhoon-simulator.ts"></script>

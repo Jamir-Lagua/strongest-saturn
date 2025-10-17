@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PALAYAN System Documentation</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Light theme (default) */
+            --primary-color: #2e8b57;
+            --primary-dark: #1a6b3f;
+            --primary-light: #8acea5;
+            --secondary-color: #f8f9fa;
+            --text-color: #343a40;
+            --border-color: #dee2e6;
+            --code-bg: #f7f7f7;
+            --card-bg: #ffffff;
+            --body-bg: #ffffff;
+        }
+
+        /* Dark theme variables */
+        .dark-theme {
+            --primary-color: #3ca370;
+            --primary-dark: #2e8b57;
+            --primary-light: #62c08a;
+            --secondary-color: #2b3035;
+            --text-color: #e9ecef;
+            --border-color: #495057;
+            --code-bg: #212529;
+            --card-bg: #343a40;
+            --body-bg: #212529;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            position: relative;
+            background-color: var(--body-bg);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .custom-navbar {
+            background-color: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        h1, h2, h3, h4 {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 5rem 0;
+            margin-bottom: 2rem;
+        }
+        .hero-title {
+            color: white;
+            font-size: 3rem;
+            font-weight: 700;
+        }
+        .hero-subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+        pre, code {
+            font-family: 'Roboto Mono', monospace;
+            border-radius: 0.5rem;
+        }
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.25rem;
+            margin: 1.5rem 0;
+            overflow: auto;
+        }
+        code {
+            background-color: var(--code-bg);
+            padding: 0.2rem 0.4rem;
+            color: var(--primary-dark);
+        }
+        .tech-item {
+            height: 100%;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .tech-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .card {
+            border-radius: 0.5rem;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: none;
+            background-color: var(--card-bg);
+            transition: background-color 0.3s;
+        }
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+        .diagram {
+            background-color: var(--secondary-color);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .algorithm-box {
+            background-color: #f7fffa;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 0.25rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .note {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffc107;
+            border-radius: 0.25rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .section-title {
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--primary-color);
+            margin-bottom: 1.5rem;
+            margin-top: 4rem;
+        }
+        .section-title i {
+            margin-right: 0.5rem;
+        }
+        .toc-card {
+            position: sticky;
+            top: 2rem;
+        }
+        .toc-link {
+            color: var(--text-color);
+            text-decoration: none;
+            display: block;
+            padding: 0.5rem 0;
+            transition: all 0.2s ease;
+        }
+        .toc-link:hover {
+            color: var(--primary-color);
+            transform: translateX(5px);
+        }
+        .toc-link.active {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+        .toc-submenu {
+            padding-left: 1.25rem;
+        }
+        .table {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .table thead {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        footer {
+            background-color: var(--text-color);
+            color: white;
+            padding: 3rem 0;
+            margin-top: 5rem;
+        }
+        .back-to-top {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background-color: var(--primary-color);
+            color: white;
+            width: 3rem;
+            height: 3rem;
+            text-align: center;
+            line-height: 3rem;
+            border-radius: 50%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.2s ease;
+        }
+        .back-to-top:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark custom-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">PALAYAN</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="ms-auto me-4 d-none d-lg-block">
+                <div class="input-group">
+                    <input type="text" id="doc-search" class="form-control" placeholder="Search documentation...">
+                    <button class="btn btn-outline-light" type="button" aria-label="Search documentation">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#overview"><i class="bi bi-info-circle"></i> Overview</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#architecture"><i class="bi bi-diagram-3"></i> Architecture</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#prediction-models"><i class="bi bi-graph-up"></i> Models</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#api-reference"><i class="bi bi-code-square"></i> API</a>
+                    </li>
+                    <li class="nav-item">
+                        <button id="theme-toggle" class="btn btn-outline-light ms-2" aria-label="Toggle dark/light theme">
+                            <i class="bi bi-moon"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero-section text-center">
+        <div class="container">
+            <h1 class="hero-title mb-4">PALAYAN - AI for Agriculture</h1>
+            <p class="hero-subtitle">Predictive Analysis and Learning AI for Agricultural Yield and Natural Disaster Risk Assessment</p>
+            <a href="#overview" class="btn btn-light btn-lg mt-4">Explore Documentation <i class="bi bi-arrow-down"></i></a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="row">
+            <!-- Sidebar with ToC -->
+            <div class="col-lg-3 d-none d-lg-block">
+                <div class="card toc-card">
+                    <div class="card-header">
+                        <i class="bi bi-list-ul"></i> Table of Contents
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            <a href="#overview" class="toc-link list-group-item list-group-item-action"><i class="bi bi-info-circle"></i> System Overview</a>
+                            <a href="#architecture" class="toc-link list-group-item list-group-item-action"><i class="bi bi-diagram-3"></i> System Architecture</a>
+                            <a href="#tech-stack" class="toc-link list-group-item list-group-item-action"><i class="bi bi-stack"></i> Technology Stack</a>
+                            <a href="#data-pipeline" class="toc-link list-group-item list-group-item-action"><i class="bi bi-funnel"></i> Data Processing Pipeline</a>
+                            <a href="#prediction-models" class="toc-link list-group-item list-group-item-action"><i class="bi bi-graph-up"></i> Prediction Models</a>
+                            <div class="toc-submenu">
+                                <a href="#ml-model" class="toc-link list-group-item list-group-item-action">Machine Learning Model</a>
+                                <a href="#rule-based" class="toc-link list-group-item list-group-item-action">Rule-Based Model</a>
+                                <a href="#monte-carlo" class="toc-link list-group-item list-group-item-action">Monte Carlo Simulation</a>
+                            </div>
+                            <a href="#components" class="toc-link list-group-item list-group-item-action"><i class="bi bi-grid-3x3-gap"></i> System Components</a>
+                            <a href="#api-reference" class="toc-link list-group-item list-group-item-action"><i class="bi bi-code-square"></i> API Reference</a>
+                            <a href="#deployment" class="toc-link list-group-item list-group-item-action"><i class="bi bi-cloud-upload"></i> Deployment</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main content -->
+            <div class="col-lg-9">
+                <!-- Overview section -->
+                <section id="overview">
+                    <h2 class="section-title"><i class="bi bi-info-circle"></i> System Overview</h2>
+                    <p class="lead">PALAYAN is an integrated agricultural intelligence system designed to predict crop loss risk through advanced analytics, machine learning, and simulation techniques.</p>
+                    
+                    <p>It combines weather data, vegetation health indices, historical yield data, and expert knowledge to provide farmers with actionable insights to protect and optimize their rice production.</p>
+                    
+                    <div class="note">
+                        <h4><i class="bi bi-lightbulb"></i> Core Capabilities:</h4>
+                        <ul class="mb-0">
+                            <li>Crop loss risk prediction based on multiple variables</li>
+                            <li>Rice yield forecasting using historical and real-time data</li>
+                            <li>Weather impact analysis on agricultural productivity</li>
+                            <li>NDVI-based vegetation health monitoring</li>
+                            <li>Monte Carlo simulation for risk distribution analysis</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Architecture section -->
+                <section id="architecture">
+                    <h2 class="section-title"><i class="bi bi-diagram-3"></i> System Architecture</h2>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header">High-Level Architecture</div>
+                        <div class="card-body">
+                            <pre class="mb-0">
+┌─────────────────┐     ┌──────────────────┐     ┌────────────────┐
+│  Data Sources   │     │  Core Services   │     │    Frontend    │
+├─────────────────┤     ├──────────────────┤     ├────────────────┤
+│ - Weather Data  │     │ - Flask API      │     │ - Astro.js     │
+│ - NDVI Imagery  │ ──> │ - ML Model       │ ──> │ - Components   │
+│ - Rice Yield    │     │ - Rule Engine    │     │ - JS Scripts   │
+│ - GIS Data      │     │ - Simulation     │     │ - Visualization│
+└─────────────────┘     └──────────────────┘     └────────────────┘</pre>
+                        </div>
+                    </div>
+                    
+                    <p>The PALAYAN system follows a three-tier architecture:</p>
+                    <div class="row">
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="bi bi-database"></i> Data Layer</h5>
+                                    <p class="card-text">Collects and preprocesses data from various sources including weather stations, satellite imagery, and historical rice production records.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="bi bi-cpu"></i> Processing Layer</h5>
+                                    <p class="card-text">Houses the core prediction and analysis services, including machine learning models and rule-based systems.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="bi bi-window"></i> Presentation Layer</h5>
+                                    <p class="card-text">Provides an interactive interface for users to access insights and predictions through visualizations and simulation tools.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tech Stack section -->
+                <section id="tech-stack">
+                    <h2 class="section-title"><i class="bi bi-stack"></i> Technology Stack</h2>
+                    
+                    <div class="row">
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card tech-item h-100">
+                                <div class="card-body">
+                                    <h4 class="card-title"><i class="bi bi-window"></i> Frontend</h4>
+                                    <ul class="list-unstyled">
+                                        <li><i class="bi bi-check-circle text-success"></i> Astro.js</li>
+                                        <li><i class="bi bi-check-circle text-success"></i> Tailwind CSS</li>
+                                        <li><i class="bi bi-check-circle text-success"></i> Chart.js</li>
+                                        <li><i class="bi bi-check-circle text-success"></i> Leaflet.js</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card tech-item h-100">
+                                <div class="card-body">
+                                    <h4 class="card-title"><i class="bi bi-server"></i> Backend</h4>
+                                    <ul class="list-unstyled">
+                                        <li><i class="bi bi-check-circle text-success"></i> Flask (API server)</li>
+                                        <li><i class="bi bi-check-circle text-success"></i> Python 3.x</li>
+                                        <li><i class="bi bi-check-circle text-success"></i> JavaScript</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card tech-item h-100">
+                                <div class="card-body">
+                                    <h4 class="card-title"><i class="bi bi-cpu"></i> Machine Learning</h4>
+                                    <ul class="list-unstyled">
+                                        <li><i class="bi bi-check-circle text-success"></i> scikit-learn</li>
+                                        <li><i class="bi bi-check-circle text-success"></i> pandas</li>
+                                        <li><i class="bi bi-check-circle text-success"></i> NumPy</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card tech-item h-100">
+                                <div class="card-body">
+                                    <h4 class="card-title"><i class="bi bi-globe"></i> Spatial Analytics</h4>
+                                    <ul class="list-unstyled">
+                                        <li><i class="bi bi-check-circle text-success"></i> rasterio</li>
+                                        <li><i class="bi bi-check-circle text-success"></i> KDTree</li>
+                                        <li><i class="bi bi-check-circle text-success"></i> GeoJSON</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Data Pipeline section -->
+                <section id="data-pipeline">
+                    <h2 class="section-title"><i class="bi bi-funnel"></i> Data Processing Pipeline</h2>
+                    
+                    <p>The PALAYAN system processes data through several stages:</p>
+                    
+                    <div class="accordion mb-4" id="dataPipelineAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="dataCollectionHeading">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#dataCollectionCollapse" aria-expanded="true" aria-controls="dataCollectionCollapse">
+                                    <i class="bi bi-cloud-download me-2"></i> Data Collection
+                                </button>
+                            </h2>
+                            <div id="dataCollectionCollapse" class="accordion-collapse collapse show" aria-labelledby="dataCollectionHeading" data-bs-parent="#dataPipelineAccordion">
+                                <div class="accordion-body">
+                                    Weather data is sourced from DOST-PAGASA meteorological stations. NDVI data is derived from satellite imagery. Rice production statistics are obtained from official agricultural databases.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="preprocessingHeading">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#preprocessingCollapse" aria-expanded="false" aria-controls="preprocessingCollapse">
+                                    <i class="bi bi-tools me-2"></i> Preprocessing
+                                </button>
+                            </h2>
+                            <div id="preprocessingCollapse" class="accordion-collapse collapse" aria-labelledby="preprocessingHeading" data-bs-parent="#dataPipelineAccordion">
+                                <div class="accordion-body">
+                                    <p>Raw data undergoes cleaning, normalization, and feature engineering using <code>preprocess_data.py</code>:</p>
+                                    
+                                    <div class="algorithm-box">
+                                        <h5 class="mb-3">Preprocessing Steps:</h5>
+                                        <ol class="mb-0">
+                                            <li>Clean missing values and outliers in weather data</li>
+                                            <li>Create derived features: TEMP_RANGE, HEAT_STRESS, DROUGHT_COND</li>
+                                            <li>Merge quarterly rice yield with monthly weather data</li>
+                                            <li>Normalize features using MinMaxScaler</li>
+                                            <li>Prepare data for model training</li>
+                                        </ol>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="featureEngineeringHeading">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#featureEngineeringCollapse" aria-expanded="false" aria-controls="featureEngineeringCollapse">
+                                    <i class="bi bi-gear me-2"></i> Feature Engineering
+                                </button>
+                            </h2>
+                            <div id="featureEngineeringCollapse" class="accordion-collapse collapse" aria-labelledby="featureEngineeringHeading" data-bs-parent="#dataPipelineAccordion">
+                                <div class="accordion-body">
+                                    <p>Key derived features include:</p>
+                                    <ul>
+                                        <li><strong>Temperature Range (TEMP_RANGE)</strong>: Difference between max and min temperatures</li>
+                                        <li><strong>Heat Stress (HEAT_STRESS)</strong>: Calculated when temperature exceeds rice thresholds</li>
+                                        <li><strong>Drought Condition (DROUGHT_COND)</strong>: Determined from rainfall patterns and duration</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="farmDataHeading">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#farmDataCollapse" aria-expanded="false" aria-controls="farmDataCollapse">
+                                    <i class="bi bi-geo-alt me-2"></i> Farm Data Integration
+                                </button>
+                            </h2>
+                            <div id="farmDataCollapse" class="accordion-collapse collapse" aria-labelledby="farmDataHeading" data-bs-parent="#dataPipelineAccordion">
+                                <div class="accordion-body">
+                                    <p>Using <code>integrate_farms.py</code>, individual farm data is incorporated using spatial techniques:</p>
+                                    <ul class="mb-0">
+                                        <li>KDTree for efficient spatial queries</li>
+                                        <li>Raster masking to extract NDVI values for specific farm boundaries</li>
+                                        <li>GeoJSON parsing for farm boundary representation</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Prediction Models section -->
+                <section id="prediction-models">
+                    <h2 class="section-title"><i class="bi bi-graph-up"></i> Prediction Models</h2>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-4">
+                            <div class="card">
+                                <div class="card-header text-center">
+                                    <i class="bi bi-cpu fs-1"></i>
+                                    <h4 class="mb-0">ML Model</h4>
+                                </div>
+                                <div class="card-body">
+                                    <p>Random Forest algorithm for primary risk predictions</p>
+                                    <a href="#ml-model" class="btn btn-outline-success w-100">View Details</a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-4">
+                            <div class="card">
+                                <div class="card-header text-center">
+                                    <i class="bi bi-code-square fs-1"></i>
+                                    <h4 class="mb-0">Rule-Based</h4>
+                                </div>
+                                <div class="card-body">
+                                    <p>Expert-defined rules for fallback predictions</p>
+                                    <a href="#rule-based" class="btn btn-outline-success w-100">View Details</a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-4">
+                            <div class="card">
+                                <div class="card-header text-center">
+                                    <i class="bi bi-dice-6 fs-1"></i>
+                                    <h4 class="mb-0">Monte Carlo</h4>
+                                </div>
+                                <div class="card-body">
+                                    <p>Simulation to predict risk distributions</p>
+                                    <a href="#monte-carlo" class="btn btn-outline-success w-100">View Details</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- ML Model -->
+                    <section id="ml-model" class="mb-5 ps-3 border-start border-success">
+                        <h3><i class="bi bi-cpu"></i> Machine Learning Model</h3>
+                        <p>PALAYAN uses a Random Forest model for its primary predictions, implemented in <code>train_model.py</code> and served via <code>pythonMLModel.py</code>.</p>
+                        
+                        <div class="card mb-4">
+                            <div class="card-header">Model Training Process</div>
+                            <div class="card-body">
+                                <pre>
+# Model training sequence
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.preprocessing import MinMaxScaler
+from sklearn.ensemble import RandomForestRegressor
+
+# 1. Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(
+    features, target, test_size=0.2, random_state=42)
+
+# 2. Scale features
+scaler = MinMaxScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# 3. Define parameter grid for optimization
+param_grid = {
+    'n_estimators': [50, 100, 200],
+    'max_depth': [None, 10, 20, 30],
+    'min_samples_split': [2, 5, 10],
+    'min_samples_leaf': [1, 2, 4]
+}
+
+# 4. Perform grid search with cross-validation
+grid_search = GridSearchCV(
+    RandomForestRegressor(random_state=42),
+    param_grid,
+    cv=5,
+    scoring='neg_mean_squared_error'
+)
+grid_search.fit(X_train_scaled, y_train)
+
+# 5. Get best model
+best_model = grid_search.best_estimator_</pre>
+                            </div>
+                        </div>
+                        
+                        <h4>Feature Importance</h4>
+                        <div class="mb-4">
+                            <canvas id="featureImportanceChart" width="400" height="200"></canvas>
+                        </div>
+                    </section>
+                    
+                    <!-- Rule-Based Model -->
+                    <section id="rule-based" class="mb-5 ps-3 border-start border-success">
+                        <h3><i class="bi bi-code-square"></i> Rule-Based Model</h3>
+                        <p>A JavaScript rule-based system provides backup prediction capability, implemented in <code>src/scripts/pangduga.js</code>.</p>
+                        
+                        <div class="card mb-4">
+                            <div class="card-header">Rule-Based Calculation</div>
+                            <div class="card-body">
+                                <pre>
+// Rule-based risk calculation
+function calculateRiskScore(params) {
+    let baseScore = 0;
+    
+    // Base risk from rainfall
+    if (params.rainfall < 100) {
+        baseScore += 30; // Drought risk
+    } else if (params.rainfall > 500) {
+        baseScore += 25; // Flood risk
+    }
+    
+    // Temperature impact
+    if (params.temperature > 35) {
+        baseScore += 20; // Heat stress
+    }
+    
+    // Season factor
+    if (params.season === 'wet') {
+        baseScore += params.rainfall > 400 ? 15 : 0; // Higher wet season risk with heavy rain
+    }
+    
+    // Humidity factor
+    if (params.humidity > 90) {
+        baseScore += 10; // Disease risk with high humidity
+    }
+    
+    // Apply NDVI modifier if available
+    if (params.ndvi) {
+        // Healthy vegetation reduces risk
+        baseScore *= (1 - (params.ndvi * 0.3)); 
+    }
+    
+    return Math.min(Math.max(baseScore, 0), 100); // Ensure between 0-100%
+}</pre>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    <!-- Monte Carlo Simulation -->
+                    <section id="monte-carlo" class="mb-5 ps-3 border-start border-success">
+                        <h3><i class="bi bi-dice-6"></i> Monte Carlo Simulation</h3>
+                        <p>PALAYAN uses Monte Carlo simulation to account for uncertainty and produce risk distributions, implemented in <code>src/scripts/simulation.js</code>.</p>
+                        
+                        <div class="card mb-4">
+                            <div class="card-header">Monte Carlo Simulation Process</div>
+                            <div class="card-body">
+                                <pre>
+// Monte Carlo simulation for risk distribution
+function runMonteCarloSimulation(baseParams, iterations = 1000) {
+    const results = [];
+    
+    for (let i = 0; i < iterations; i++) {
+        // Create variation of input parameters using normal distribution
+        const params = {
+            rainfall: generateNormalDistribution(baseParams.rainfall, baseParams.rainfall * 0.15),
+            temperature: generateNormalDistribution(baseParams.temperature, 1.2),
+            humidity: generateNormalDistribution(baseParams.humidity, 5),
+            season: baseParams.season,
+            ndvi: baseParams.ndvi ? generateNormalDistribution(baseParams.ndvi, 0.05) : null
+        };
+        
+        // Calculate risk for this iteration
+        const risk = calculateRiskScore(params);
+        
+        // Generate specific outcome scenario
+        const scenario = generateScenario(risk, params);
+        
+        results.push({
+            risk: risk,
+            scenario: scenario,
+            params: params
+        });
+    }
+    
+    // Calculate statistics on the results
+    return {
+        iterations: iterations,
+        avg_risk: calculateAverage(results.map(r => r.risk)),
+        median_risk: calculateMedian(results.map(r => r.risk)),
+        min_risk: Math.min(...results.map(r => r.risk)),
+        max_risk: Math.max(...results.map(r => r.risk)),
+        results: results
+    };
+}
+
+// Helper function to generate normally distributed values
+function generateNormalDistribution(mean, stdDev) {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    
+    const z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    return mean + z * stdDev;
+}</pre>
+                            </div>
+                        </div>
+                    </section>
+                </section>
+                
+                <!-- System Components section -->
+                <section id="components">
+                    <h2 class="section-title"><i class="bi bi-grid-3x3-gap"></i> System Components</h2>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <img src="https://via.placeholder.com/400x200/2e8b57/ffffff?text=Weather+Forecast" class="card-img-top" alt="Weather Forecast Component">
+                                <div class="card-body">
+                                    <h4 class="card-title"><i class="bi bi-cloud-sun"></i> Weather Forecast</h4>
+                                    <p class="card-text">Displays current weather conditions and forecasts for agricultural regions. Data is fetched from weather APIs and integrated with the prediction models.</p>
+                                </div>
+                                <div class="card-footer">
+                                    <small class="text-muted">Implementation: <code>src/components/WeatherForecast.astro</code></small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <img src="https://via.placeholder.com/400x200/2e8b57/ffffff?text=NDVI+Mapping" class="card-img-top" alt="NDVI Mapping Component">
+                                <div class="card-body">
+                                    <h4 class="card-title"><i class="bi bi-map"></i> NDVI Mapping</h4>
+                                    <p class="card-text">Visualizes Normalized Difference Vegetation Index (NDVI) data on interactive maps to show crop health across regions.</p>
+                                </div>
+                                <div class="card-footer">
+                                    <small class="text-muted">Implementation: <code>src/components/NDVIMap.astro</code></small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <img src="https://via.placeholder.com/400x200/2e8b57/ffffff?text=Rice+Supply+Analytics" class="card-img-top" alt="Rice Supply Analytics Component">
+                                <div class="card-body">
+                                    <h4 class="card-title"><i class="bi bi-bar-chart"></i> Rice Supply Analytics</h4>
+                                    <p class="card-text">Presents historical and projected rice supply data, helping stakeholders understand production trends and make informed decisions.</p>
+                                </div>
+                                <div class="card-footer">
+                                    <small class="text-muted">Implementation: <code>src/components/RiceSupplyData.astro</code></small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <img src="https://via.placeholder.com/400x200/2e8b57/ffffff?text=Simulation+Tool" class="card-img-top" alt="Simulation Tool Component">
+                                <div class="card-body">
+                                    <h4 class="card-title"><i class="bi bi-sliders"></i> Simulation Tool</h4>
+                                    <p class="card-text">Enables users to run what-if scenarios by adjusting parameters and seeing how they affect crop risk predictions.</p>
+                                    
+                                    <h5>Simulation Process Flow</h5>
+                                    <ol>
+                                        <li>User inputs parameters (rainfall, temperature, humidity, etc.)</li>
+                                        <li>System calculates base risk using either ML or rule-based model</li>
+                                        <li>Monte Carlo simulation runs multiple scenarios with parameter variations</li>
+                                        <li>Results are visualized as probability distributions</li>
+                                        <li>Economic impact estimates are calculated based on risk levels and farm size</li>
+                                    </ol>
+                                </div>
+                                <div class="card-footer">
+                                    <small class="text-muted">Implementation: <code>src/components/SimulationPanel.astro</code></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- API Reference section -->
+                <section id="api-reference">
+                    <h2 class="section-title"><i class="bi bi-code-square"></i> API Reference</h2>
+                    
+                    <ul class="nav nav-tabs mb-4" id="apiTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="ml-tab" data-bs-toggle="tab" data-bs-target="#ml-api" type="button" role="tab" aria-controls="ml-api" aria-selected="true">ML Model API</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="weather-tab" data-bs-toggle="tab" data-bs-target="#weather-api" type="button" role="tab" aria-controls="weather-api" aria-selected="false">Weather API</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="ndvi-tab" data-bs-toggle="tab" data-bs-target="#ndvi-api" type="button" role="tab" aria-controls="ndvi-api" aria-selected="false">NDVI API</button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content" id="apiTabsContent">
+                        <div class="tab-pane fade show active" id="ml-api" role="tabpanel" aria-labelledby="ml-tab">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Endpoint</th>
+                                            <th>Method</th>
+                                            <th>Description</th>
+                                            <th>Parameters</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>/predict</code></td>
+                                            <td><span class="badge bg-success">POST</span></td>
+                                            <td>Get risk prediction from ML model</td>
+                                            <td>
+                                                <ul class="mb-0">
+                                                    <li>rainfall: float (mm)</li>
+                                                    <li>temperature: float (°C)</li>
+                                                    <li>humidity: float (%)</li>
+                                                    <li>season: string ("wet"/"dry")</li>
+                                                    <li>ndvi: float (optional)</li>
+                                                </ul>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>/health</code></td>
+                                            <td><span class="badge bg-primary">GET</span></td>
+                                            <td>Check if API is operational</td>
+                                            <td>None</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="tab-pane fade" id="weather-api" role="tabpanel" aria-labelledby="weather-tab">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Endpoint</th>
+                                            <th>Method</th>
+                                            <th>Description</th>
+                                            <th>Parameters</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>/weather/current</code></td>
+                                            <td><span class="badge bg-primary">GET</span></td>
+                                            <td>Get current weather</td>
+                                            <td>
+                                                <ul class="mb-0">
+                                                    <li>lat: float</li>
+                                                    <li>lng: float</li>
+                                                </ul>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>/weather/forecast</code></td>
+                                            <td><span class="badge bg-primary">GET</span></td>
+                                            <td>Get weather forecast</td>
+                                            <td>
+                                                <ul class="mb-0">
+                                                    <li>lat: float</li>
+                                                    <li>lng: float</li>
+                                                    <li>days: int (optional)</li>
+                                                </ul>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="tab-pane fade" id="ndvi-api" role="tabpanel" aria-labelledby="ndvi-tab">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Endpoint</th>
+                                            <th>Method</th>
+                                            <th>Description</th>
+                                            <th>Parameters</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>/ndvi/latest</code></td>
+                                            <td><span class="badge bg-primary">GET</span></td>
+                                            <td>Get latest NDVI data</td>
+                                            <td>
+                                                <ul class="mb-0">
+                                                    <li>lat: float</li>
+                                                    <li>lng: float</li>
+                                                </ul>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>/ndvi/history</code></td>
+                                            <td><span class="badge bg-primary">GET</span></td>
+                                            <td>Get historical NDVI data</td>
+                                            <td>
+                                                <ul class="mb-0">
+                                                    <li>lat: float</li>
+                                                    <li>lng: float</li>
+                                                    <li>months: int (optional)</li>
+                                                </ul>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Deployment section -->
+                <section id="deployment">
+                    <h2 class="section-title"><i class="bi bi-cloud-upload"></i> Deployment</h2>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h3 class="mb-0"><i class="bi bi-laptop"></i> Development Environment</h3>
+                                </div>
+                                <div class="card-body">
+                                    <p>The PALAYAN system uses the following development workflow:</p>
+                                    <ul class="mb-0">
+                                        <li><i class="bi bi-check-circle-fill text-success"></i> Local development with VS Code</li>
+                                        <li><i class="bi bi-check-circle-fill text-success"></i> Astro.js for frontend with hot reloading</li>
+                                        <li><i class="bi bi-check-circle-fill text-success"></i> Flask development server for API</li>
+                                        <li><i class="bi bi-check-circle-fill text-success"></i> Git for version control</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h3 class="mb-0"><i class="bi bi-cloud"></i> Production Deployment</h3>
+                                </div>
+                                <div class="card-body">
+                                    <p>For production deployment, the system can be set up as follows:</p>
+                                    <ul class="mb-0">
+                                        <li><i class="bi bi-check-circle-fill text-success"></i> Static frontend assets hosted on CDN or web server</li>
+                                        <li><i class="bi bi-check-circle-fill text-success"></i> Flask API deployed in a containerized environment</li>
+                                        <li><i class="bi bi-check-circle-fill text-success"></i> ML model served via Flask with model artifacts stored separately</li>
+                                        <li><i class="bi bi-check-circle-fill text-success"></i> Scheduled data refreshes for NDVI and weather data</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h3 class="text-white">PALAYAN - AI for Agriculture</h3>
+                    <p class="text-white-50">Predictive Analysis and Learning AI for Agricultural Yield and Natural Disaster Risk Assessment</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0 text-white-50">© 2025 PALAYAN Project</p>
+                    <p class="text-white-50">Documentation version 1.0</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Back to top button -->
+    <a href="#" class="back-to-top d-flex align-items-center justify-content-center" aria-label="Back to top">
+        <i class="bi bi-arrow-up"></i>
+    </a>
+    
+    <!-- Bootstrap and Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Feature Importance Chart
+        document.addEventListener('DOMContentLoaded', function() {
+            const featureImportanceChart = new Chart(
+                document.getElementById('featureImportanceChart'),
+                {
+                    type: 'bar',
+                    data: {
+                        labels: [
+                            'Rainfall during growth stages', 
+                            'Temperature extremes', 
+                            'NDVI values', 
+                            'Drought conditions', 
+                            'Other factors'
+                        ],
+                        datasets: [{
+                            label: 'Feature Importance (%)',
+                            data: [30, 25, 15, 12, 18],
+                            backgroundColor: [
+                                'rgba(46, 139, 87, 0.8)',
+                                'rgba(46, 139, 87, 0.7)',
+                                'rgba(46, 139, 87, 0.6)',
+                                'rgba(46, 139, 87, 0.5)',
+                                'rgba(46, 139, 87, 0.4)'
+                            ],
+                            borderColor: [
+                                'rgba(46, 139, 87, 1)',
+                                'rgba(46, 139, 87, 1)',
+                                'rgba(46, 139, 87, 1)',
+                                'rgba(46, 139, 87, 1)',
+                                'rgba(46, 139, 87, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 35
+                            }
+                        }
+                    }
+                }
+            );
+            
+            // Back to top button behavior
+            const backToTopButton = document.querySelector('.back-to-top');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    backToTopButton.style.display = 'flex';
+                } else {
+                    backToTopButton.style.display = 'none';
+                }
+            });
+            
+            // Active section tracking for TOC
+            const sections = document.querySelectorAll('section[id]');
+            window.addEventListener('scroll', () => {
+                const scrollY = window.pageYOffset;
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - 100;
+                    const sectionHeight = section.offsetHeight;
+                    const sectionId = section.getAttribute('id');
+                    
+                    if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+                        document.querySelector(`.toc-link[href*="${sectionId}"]`)?.classList.add('active');
+                    } else {
+                        document.querySelector(`.toc-link[href*="${sectionId}"]`)?.classList.remove('active');
+                    }
+                });
+            });
+        });
+        const themeToggle = document.getElementById('theme-toggle');
+themeToggle.addEventListener('click', () => {
+    document.body.classList.toggle('dark-theme');
+    
+    // Update icon
+    const icon = themeToggle.querySelector('i');
+    if (document.body.classList.contains('dark-theme')) {
+        icon.classList.replace('bi-moon', 'bi-sun');
+        themeToggle.classList.replace('btn-outline-light', 'btn-outline-dark');
+    } else {
+        icon.classList.replace('bi-sun', 'bi-moon');
+        themeToggle.classList.replace('btn-outline-dark', 'btn-outline-light');
+    }
+    
+    // Save preference
+    localStorage.setItem('theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+});
+
+// Check for saved theme preference
+if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark-theme');
+    themeToggle.querySelector('i').classList.replace('bi-moon', 'bi-sun');
+    themeToggle.classList.replace('btn-outline-light', 'btn-outline-dark');
+}
+    </script>
+    
+</body>
+</html>

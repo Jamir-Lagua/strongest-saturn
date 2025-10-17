@@ -1,0 +1,29 @@
+strong-saturn\src\pages\index.astro
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Hero from '../components/Hero.astro';
+import WeatherForecast from '../components/WeatherForecast.astro';
+import NDVIMap from '../components/NDVIMap.astro';
+import RiceSupplyData from '../components/RiceSupplyData.astro';
+import SimulationPanel from '../components/SimulationPanel.astro';
+---
+
+<BaseLayout title="PALAYAN - AI for Agriculture">
+  <Header slot="header" />
+  
+  <Hero />
+  <WeatherForecast />
+  <NDVIMap />
+  <RiceSupplyData />
+  <SimulationPanel />
+  
+  <Footer slot="footer" />
+
+  <script src="../scripts/theme-switcher.js"></script>
+  <script src="../scripts/weather.js"></script>
+  <script src="../scripts/charts.js"></script>
+  <script src="../scripts/weather-simulation.js"></script>
+  <script src="../scripts/simulation-panel.js"></script>
+</BaseLayout>

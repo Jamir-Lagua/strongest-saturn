@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>PALAYAN - Real-Time Laguna Rice Field Monitoring</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <script>
+        L_NO_TOUCH = false;
+        L_DISABLE_3D = false;
+    </script>
+    
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        #map {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            left: 0;
+        }
+        
+        .map-header {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            font-weight: 600;
+            color: #1a202c;
+            max-width: 300px;
+        }
+        
+        .map-header h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            color: #059669;
+        }
+        
+        .map-header p {
+            margin: 0;
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.4;
+        }
+        
+        .data-status {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            font-size: 12px;
+        }
+        
+        .status-real { color: #059669; }
+        .status-placeholder { color: #d97706; }
+        
+        .leaflet-control-layers {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .leaflet-control-zoom {
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .leaflet-control-zoom a {
+            background: rgba(255, 255, 255, 0.95);
+            color: #059669;
+            font-weight: 600;
+        }
+        
+        .leaflet-control-zoom a:hover {
+            background: #059669;
+            color: white;
+        }
+        
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+        
+        .legend-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1a202c;
+            font-size: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4px;
+            font-size: 11px;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 12px;
+            margin-right: 8px;
+            border-radius: 2px;
+            border: 1px solid #ddd;
+        }
+        
+        .weather-station-color { background: #059669; }
+        .farm-location-color { background: #dc2626; }
+        .boundary-color { background: #2563eb; }
+        .ndvi-gradient-color { background: linear-gradient(to right, #8B4513, #32CD32); }
+        
+        .loading-popup {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+    </style>
+    
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+</head>
+<body>
+    <!-- Map Header -->
+    <div class="map-header">
+        <h3><i class="fas fa-satellite-dish"></i> Real-Time Laguna Monitoring</h3>
+        <p><strong>Weather:</strong> Live API data<br>
+        <strong>NDVI:</strong> Google Earth Engine<br>
+        <strong>Farms:</strong> Sample locations</p>
+    </div>
+    
+    <!-- Data Status Indicator -->
+    <div class="data-status">
+        <div class="status-real">🟢 Weather: Real-time API</div>
+        <div class="status-real">🟢 NDVI: Satellite data</div>
+        <div class="status-placeholder">🟡 Farms: Sample data</div>
+    </div>
+    
+    <!-- Map Container -->
+    <div id="map"></div>
+    
+    <!-- Legend -->
+    <div class="legend">
+        <div class="legend-title">Real-Time Data Legend</div>
+        <div class="legend-item">
+            <div class="legend-color weather-station-color"></div>
+            <span>Live Weather Stations</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color farm-location-color"></div>
+            <span>Sample Farm Locations</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color boundary-color"></div>
+            <span>Province Boundary</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color ndvi-gradient-color"></div>
+            <span>Real NDVI Layer</span>
+        </div>
+    </div>
+
+<script>
+    // WEATHER API CONFIGURATION
+    const WEATHER_API_KEY = '8b16dc849cd74aa191772208252504'; // WeatherAPI key
+    const WEATHER_BASE_URL = 'https://api.weatherapi.com/v1/current.json';
+    
+    // LAGUNA PROVINCE BOUNDS
+    const lagunaBounds = [
+        [13.9, 121.0],  // Southwest
+        [14.6, 121.6]   // Northeast
+    ];
+    
+    // Laguna Province boundary polygon
+    const lagunaPolygon = [
+        [14.4500, 121.0800], [14.4200, 121.4500], [14.2500, 121.5500],
+        [14.1200, 121.4800], [14.0500, 121.3500], [14.0200, 121.2000],
+        [14.0800, 121.1000], [14.2000, 121.0500], [14.3500, 121.0800],
+        [14.4500, 121.0800]  // Close polygon
+    ];
+    
+    // Initialize map
+    var map = L.map('map', {
+        center: [14.2085, 121.1746],
+        zoom: 10,
+        minZoom: 9,
+        maxZoom: 16,
+        zoomControl: true,
+        preferCanvas: false,
+        maxBounds: lagunaBounds,
+        maxBoundsViscosity: 1.0
+    });
+
+    // Base layers
+    var osmLayer = L.tileLayer(
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution: "&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors",
+            detectRetina: false,
+            maxNativeZoom: 19,
+            maxZoom: 19,
+            minZoom: 0,
+            noWrap: false,
+            opacity: 1,
+            subdomains: "abc",
+            tms: false
+        }
+    ).addTo(map);
+
+    var satelliteLayer = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        {
+            attribution: "Tiles &copy; Esri",
+            maxZoom: 18
+        }
+    );
+
+    // NDVI layer (real satellite data)
+    var ndviLayer = null;
+    try {
+        ndviLayer = L.tileLayer(
+            "https://earthengine.googleapis.com/v1/projects/palayanproject/maps/7eeca0d258293c78f8ec1124d32e8b9e-e550ac7ffcf28dd4572bbcf56c30424a/tiles/{z}/{x}/{y}",
+            {
+                attribution: "Google Earth Engine | PALAYAN Project",
+                detectRetina: false,
+                maxZoom: 18,
+                minZoom: 0,
+                noWrap: false,
+                opacity: 0.7,
+                subdomains: "abc",
+                tms: false
+            }
+        );
+        ndviLayer.addTo(map);
+    } catch (error) {
+        console.log("NDVI layer not available");
+    }
+
+    // Add province boundary
+    var lagunaPolygonLayer = L.polygon(lagunaPolygon, {
+        color: '#2563eb',
+        weight: 3,
+        opacity: 0.8,
+        fillColor: 'transparent',
+        fillOpacity: 0,
+        dashArray: '10, 5'
+    }).addTo(map);
+
+    lagunaPolygonLayer.bindTooltip("Laguna Province Boundary", {
+        permanent: false,
+        direction: 'center'
+    });
+
+    // REAL WEATHER STATION LOCATIONS IN LAGUNA
+    const weatherStations = [
+        {
+            name: "Science Garden Station",
+            lat: 14.6451,
+            lng: 121.0443,
+            location: "Quezon City (nearest to Laguna)"
+        },
+        {
+            name: "Los Baños Weather Station", 
+            lat: 14.1654,
+            lng: 121.2401,
+            location: "Los Baños, Laguna"
+        },
+        {
+            name: "Calamba Weather Monitoring",
+            lat: 14.2118,
+            lng: 121.1653,
+            location: "Calamba, Laguna"
+        },
+        {
+            name: "Santa Cruz Station",
+            lat: 14.2789,
+            lng: 121.4161,
+            location: "Santa Cruz, Laguna"
+        },
+        {
+            name: "Bay Monitoring Station",
+            lat: 14.1833,
+            lng: 121.2917,
+            location: "Bay, Laguna"
+        }
+    ];
+
+    // Function to fetch real weather data
+    async function fetchRealWeatherData(lat, lng, stationName) {
+        try {
+            const response = await fetch(
+                `${WEATHER_BASE_URL}?key=${WEATHER_API_KEY}&q=${lat},${lng}&aqi=no`
+            );
+            
+            if (!response.ok) throw new Error('Weather API failed');
+            
+            const data = await response.json();
+            
+            return {
+                temp: `${data.current.temp_c}°C`,
+                condition: data.current.condition.text,
+                humidity: `${data.current.humidity}%`,
+                wind: `${data.current.wind_kph} kph ${data.current.wind_dir}`,
+                rainfall: `${data.current.precip_mm} mm`,
+                feelsLike: `${data.current.feelslike_c}°C`,
+                lastUpdated: data.current.last_updated,
+                isRealTime: true
+            };
+        } catch (error) {
+            console.warn(`Failed to fetch weather for ${stationName}:`, error);
+            // Return placeholder data if API fails
+            return {
+                temp: "29.1°C",
+                condition: "Data unavailable",
+                humidity: "75%",
+                wind: "10 kph E",
+                rainfall: "0.0 mm",
+                feelsLike: "31°C",
+                lastUpdated: "API Error",
+                isRealTime: false
+            };
+        }
+    }
+
+    // Add weather stations with real-time data
+    async function addWeatherStations() {
+        for (const station of weatherStations) {
+            const marker = L.marker([station.lat, station.lng], {
+                icon: L.AwesomeMarkers.icon({
+                    icon: 'thermometer-half',
+                    markerColor: 'green',
+                    prefix: 'fa',
+                    iconColor: 'white'
+                })
+            }).addTo(map);
+
+            // Show loading popup first
+            marker.bindPopup(`
+                <div class="loading-popup">
+                    <i class="fas fa-spinner fa-spin"></i><br>
+                    Loading real-time weather data...
+                </div>
+            `).openPopup();
+
+            // Fetch real weather data
+            const weatherData = await fetchRealWeatherData(station.lat, station.lng, station.name);
+            
+            // Update popup with real data
+            const statusBadge = weatherData.isRealTime 
+                ? '<span style="background: #059669; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px;">LIVE DATA</span>'
+                : '<span style="background: #d97706; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px;">PLACEHOLDER</span>';
+
+            marker.setPopupContent(`
+                <div style="font-family: 'Space Grotesk', sans-serif; min-width: 280px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h4 style="color: #059669; margin: 0;">${station.name}</h4>
+                        ${statusBadge}
+                    </div>
+                    <div style="display: flex; margin-bottom: 10px;">
+                        <div style="flex: 1;">
+                            <div style="font-size: 24px; font-weight: bold;">${weatherData.temp}</div>
+                            <div>${weatherData.condition}</div>
+                            <div style="font-size: 12px; color: #6b7280;">Feels like: ${weatherData.feelsLike}</div>
+                        </div>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; margin-bottom: 10px;">
+                        <div><strong>Humidity:</strong> ${weatherData.humidity}</div>
+                        <div><strong>Wind:</strong> ${weatherData.wind}</div>
+                        <div><strong>Rainfall:</strong> ${weatherData.rainfall}</div>
+                    </div>
+                    <div style="font-size: 11px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 8px;">
+                        <div><strong>Location:</strong> ${station.location}</div>
+                        <div><strong>Last Updated:</strong> ${weatherData.lastUpdated}</div>
+                        <div><strong>Data Source:</strong> ${weatherData.isRealTime ? 'WeatherAPI.com (Real-time)' : 'Placeholder Data'}</div>
+                    </div>
+                </div>
+            `);
+        }
+    }
+
+    // Sample farm locations (these would come from your database)
+    const farmLocations = [
+        {name: "Laguna Rice Farm A", lat: 14.1900, lng: 121.1200, size: "2.5 ha", crop: "Rice", owner: "Juan dela Cruz"},
+        {name: "IRRI Experimental Farm", lat: 14.1654, lng: 121.2401, size: "5.0 ha", crop: "Rice Research", owner: "IRRI"},
+        {name: "Calamba Rice Cooperative", lat: 14.2118, lng: 121.1653, size: "12.3 ha", crop: "Rice", owner: "Calamba Coop"},
+        {name: "Los Baños University Farm", lat: 14.1700, lng: 121.2400, size: "3.8 ha", crop: "Rice/Research", owner: "UPLB"}
+    ];
+
+    // Add farm markers
+    farmLocations.forEach(function(farm) {
+        var marker = L.marker([farm.lat, farm.lng], {
+            icon: L.AwesomeMarkers.icon({
+                icon: 'seedling',
+                markerColor: 'red',
+                prefix: 'fa',
+                iconColor: 'white'
+            })
+        }).addTo(map);
+
+        marker.bindPopup(`
+            <div style="font-family: 'Space Grotesk', sans-serif;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h4 style="color: #dc2626; margin: 0;">${farm.name}</h4>
+                    <span style="background: #d97706; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px;">SAMPLE</span>
+                </div>
+                <div><strong>Size:</strong> ${farm.size}</div>
+                <div><strong>Primary Crop:</strong> ${farm.crop}</div>
+                <div><strong>Owner:</strong> ${farm.owner}</div>
+                <div><strong>Location:</strong> Laguna Province</div>
+                <div style="font-size: 11px; color: #6b7280; margin-top: 8px; padding-top: 8px; border-top: 1px solid #e5e7eb;">
+                    <strong>Note:</strong> This is sample farm data for demonstration
+                </div>
+            </div>
+        `);
+    });
+
+    // Layer control
+    var baseLayers = {
+        "Street Map": osmLayer,
+        "Satellite": satelliteLayer
+    };
+
+    var overlayLayers = {
+        "Province Boundary": lagunaPolygonLayer
+    };
+
+    if (ndviLayer) {
+        overlayLayers["NDVI Analysis (Real)"] = ndviLayer;
+    }
+
+    L.control.layers(baseLayers, overlayLayers, {
+        position: 'topright',
+        collapsed: false
+    }).addTo(map);
+
+    // Add scale control
+    L.control.scale({
+        metric: true,
+        imperial: false,
+        position: 'bottomleft'
+    }).addTo(map);
+
+    // Click handler for coordinates
+    map.on('click', function(e) {
+        L.popup()
+            .setLatLng(e.latlng)
+            .setContent(`
+                <div style="font-family: 'Space Grotesk', sans-serif;">
+                    <strong>Coordinates (Laguna):</strong><br>
+                    Latitude: ${e.latlng.lat.toFixed(6)}<br>
+                    Longitude: ${e.latlng.lng.toFixed(6)}
+                </div>
+            `)
+            .openOn(map);
+    });
+
+    // Fit map to Laguna bounds
+    map.fitBounds(lagunaBounds, { padding: [20, 20] });
+
+    // Load weather stations with real-time data
+    addWeatherStations();
+
+    console.log("Real-time Laguna rice monitoring map loaded!");
+</script>
+</body>
+</html>

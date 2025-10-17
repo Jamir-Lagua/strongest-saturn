@@ -1,0 +1,654 @@
+---
+// WeatherForecast.astro - Clean and modern weather forecast component
+---
+
+<div class="section" id="weather-section">
+    <div class="container">
+        <div class="text-center weather-header">
+            <h2 class="weather-title">
+                <span class="weather-icon-header">⛅</span>
+                7-Day Weather Forecast
+            </h2>
+            <p class="text-muted">Laguna Rice Farming Region</p>
+        </div>
+        
+        <!-- Weather Forecast Widget -->
+        <div id="weather-forecast-loading" class="loading-state">
+            <div class="loading-spinner"></div>
+            <p class="mt-4">Loading 7-day weather forecast...</p>
+        </div>
+        
+        <div id="weather-forecast-container" class="weather-grid" style="display: none;">
+            <div class="grid grid--7" id="weather-forecast">
+                <!-- Weather forecast items will be inserted here by JavaScript -->
+            </div>
+        </div>
+    
+        <!-- Risk Forecast Simulation -->
+        <div class="risk-forecast-section">
+            <div class="card risk-forecast-card">
+                <div class="card__header">
+                    <div class="risk-header">
+                        <div class="risk-title">
+                            <span class="risk-icon">📊</span>
+                            <h3 class="card__title">Crop Loss Risk Forecast</h3>
+                        </div>
+                        <div id="model-indicator" class="model-badge">
+                            <span class="badge badge--success">Python ML Model</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-content">
+                    <div class="forecast-description">
+                        <p class="text-muted">
+                            Monte Carlo simulation analyzing potential crop loss risks based on the 7-day weather forecast 
+                            and historical data from the Laguna region.
+                        </p>
+                    </div>
+                    
+                    <div class="model-controls">
+                        <div class="toggle-container">
+                            <input class="toggle-input" type="checkbox" id="model-toggle" checked>
+                            <label class="toggle-label" for="model-toggle">
+                                <span class="toggle-switch"></span>
+                                <span class="toggle-text">Use ML Model</span>
+                            </label>
+                        </div>
+                        
+                        <button id="run-simulation" class="btn btn-primary">
+                            <span class="btn-icon">🎲</span>
+                            Run Simulation
+                        </button>
+                    </div>
+                    
+                    <div id="simulation-results" class="simulation-results" style="display: none;">
+                        <div class="results-grid">
+                            <div class="result-card">
+                                <div class="result-header">
+                                    <h4 class="result-title">Average Loss Risk</h4>
+                                    <span class="result-icon">📉</span>
+                                </div>
+                                <div class="result-value" id="avg-loss">--</div>
+                                <div class="result-subtitle">Expected percentage</div>
+                            </div>
+                            
+                            <div class="result-card">
+                                <div class="result-header">
+                                    <h4 class="result-title">Worst Case Scenario</h4>
+                                    <span class="result-icon">⚠️</span>
+                                </div>
+                                <div class="result-value" id="worst-case">--</div>
+                                <div class="result-subtitle">95th percentile</div>
+                            </div>
+                            
+                            <div class="result-card">
+                                <div class="result-header">
+                                    <h4 class="result-title">Best Case Scenario</h4>
+                                    <span class="result-icon">✅</span>
+                                </div>
+                                <div class="result-value" id="best-case">--</div>
+                                <div class="result-subtitle">5th percentile</div>
+                            </div>
+                            
+                            <div class="result-card">
+                                <div class="result-header">
+                                    <h4 class="result-title">Risk Category</h4>
+                                    <span class="result-icon">🎯</span>
+                                </div>
+                                <div class="result-value" id="risk-category">--</div>
+                                <div class="result-subtitle">Overall assessment</div>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <canvas id="risk-distribution-chart" width="400" height="200"></canvas>
+                        </div>
+                        
+                        <div class="recommendations" id="recommendations-container">
+                            <!-- Recommendations will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* === WEATHER FORECAST MODERN STYLES === */
+
+/* Header and Section Spacing */
+.weather-header {
+  margin-bottom: 3rem;
+}
+
+.weather-title {
+  margin-bottom: 1rem;
+}
+
+.risk-forecast-section {
+  margin-top: 4rem;
+}
+
+/* Header Styling */
+.weather-icon-header {
+  font-size: 2.5rem;
+  margin-right: 1rem;
+}
+
+/* Weather Grid */
+.weather-grid {
+  margin-bottom: 3rem;
+}
+
+.grid--7 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .grid--7 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+/* Weather Cards */
+.weather-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  text-align: center;
+  transition: all var(--transition-base);
+  position: relative;
+  overflow: hidden;
+}
+
+.weather-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--primary);
+}
+
+.weather-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--success));
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.weather-card:hover::before {
+  opacity: 1;
+}
+
+.weather-day {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.weather-icon {
+  font-size: 2rem;
+  margin: 0.5rem 0;
+  display: block;
+}
+
+.weather-temps {
+  margin: 0.75rem 0;
+}
+
+.temp-high {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-right: 0.5rem;
+}
+
+.temp-low {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.weather-desc {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 0.5rem;
+  line-height: 1.3;
+}
+
+.weather-details {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.detail-label {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.detail-value {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Loading State */
+.loading-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-secondary);
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border-color);
+  border-top: 3px solid var(--primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* === RISK FORECAST SIMULATION STYLES === */
+
+.risk-forecast-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.risk-forecast-card:hover {
+  box-shadow: var(--shadow-lg);
+  border-color: var(--primary-light);
+}
+
+.card__header {
+  background: linear-gradient(135deg, var(--primary-light), var(--bg-accent));
+  border-bottom: 1px solid var(--border-color);
+  padding: 1.5rem;
+}
+
+.risk-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.risk-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.risk-icon {
+  font-size: 1.5rem;
+}
+
+.card__title {
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.model-badge {
+  flex-shrink: 0;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge--success {
+  background: var(--success-light);
+  color: var(--success-dark);
+  border: 1px solid var(--success);
+}
+
+.card-content {
+  padding: 1.5rem;
+}
+
+.forecast-description {
+  margin-bottom: 1.5rem;
+}
+
+.forecast-description p {
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Model Controls */
+.model-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+}
+
+@media (max-width: 640px) {
+  .model-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Toggle Switch */
+.toggle-container {
+  display: flex;
+  align-items: center;
+}
+
+.toggle-input {
+  display: none;
+}
+
+.toggle-label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  gap: 0.75rem;
+  user-select: none;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 48px;
+  height: 24px;
+  background: var(--border-color);
+  border-radius: 1rem;
+  transition: all 0.3s ease;
+}
+
+.toggle-switch::before {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  top: 2px;
+  left: 2px;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.toggle-input:checked + .toggle-label .toggle-switch {
+  background: var(--primary);
+}
+
+.toggle-input:checked + .toggle-label .toggle-switch::before {
+  transform: translateX(24px);
+}
+
+.toggle-text {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+}
+
+/* Simulation Results */
+.simulation-results {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .results-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .results-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.result-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  text-align: center;
+  transition: all var(--transition-base);
+  position: relative;
+  overflow: hidden;
+}
+
+.result-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary-light);
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.result-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.result-icon {
+  font-size: 1.125rem;
+}
+
+.result-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.result-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* Chart Container */
+.chart-container {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+#risk-distribution-chart {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 300px;
+}
+
+/* Recommendations */
+.recommendations {
+  background: linear-gradient(135deg, var(--warning-light), var(--bg-accent));
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+}
+
+.recommendations h4 {
+  color: var(--warning);
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin: 0 0 0.75rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.recommendations ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.recommendations li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--warning-light);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.recommendations li:last-child {
+  border-bottom: none;
+}
+
+.recommendations li::before {
+  content: '💡';
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+  .risk-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .card__header {
+    padding: 1rem;
+  }
+  
+  .card-content {
+    padding: 1rem;
+  }
+  
+  .weather-icon-header {
+    font-size: 1.5rem;
+  }
+  
+  .card__title {
+    font-size: 1.125rem;
+  }
+}
+
+/* Animation Classes */
+.fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* Recommendations Styles */
+.recommendations-card {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+}
+
+.recommendations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.recommendation-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  transition: all 0.2s ease;
+}
+
+.recommendation-item:hover {
+  background: var(--bg-card);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.recommendation-icon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.recommendation-text {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+</style>

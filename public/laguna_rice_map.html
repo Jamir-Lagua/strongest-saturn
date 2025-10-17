@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>PALAYAN - Laguna Rice Field Monitoring</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <script>
+        L_NO_TOUCH = false;
+        L_DISABLE_3D = false;
+    </script>
+    
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        #map {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            left: 0;
+        }
+        
+        /* Map Header */
+        .map-header {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            font-weight: 600;
+            color: #1a202c;
+            max-width: 280px;
+        }
+        
+        .map-header h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            color: #059669;
+        }
+        
+        .map-header p {
+            margin: 0;
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.4;
+        }
+        
+        /* Enhanced Leaflet Controls */
+        .leaflet-control-layers {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .leaflet-control-zoom {
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .leaflet-control-zoom a {
+            background: rgba(255, 255, 255, 0.95);
+            color: #059669;
+            font-weight: 600;
+        }
+        
+        .leaflet-control-zoom a:hover {
+            background: #059669;
+            color: white;
+        }
+        
+        /* Legend */
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+        
+        .legend-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1a202c;
+            font-size: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4px;
+            font-size: 11px;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 12px;
+            margin-right: 8px;
+            border-radius: 2px;
+            border: 1px solid #ddd;
+        }
+        
+        .weather-station-color { background: #059669; }
+        .farm-location-color { background: #dc2626; }
+        .boundary-color { background: #2563eb; }
+        .ndvi-gradient-color { background: linear-gradient(to right, #8B4513, #32CD32); }
+    </style>
+    
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+</head>
+<body>
+    <!-- Map Header -->
+    <div class="map-header">
+        <h3><i class="fas fa-map-marked-alt"></i> Laguna Rice Monitoring</h3>
+        <p><strong>Focus:</strong> Laguna Province only<br>
+        <strong>Data:</strong> NDVI, Weather, Farm Locations<br>
+        <strong>Coverage:</strong> Real-time agricultural monitoring</p>
+    </div>
+    
+    <!-- Map Container -->
+    <div id="map"></div>
+    
+    <!-- Legend -->
+    <div class="legend">
+        <div class="legend-title">Map Legend</div>
+        <div class="legend-item">
+            <div class="legend-color weather-station-color"></div>
+            <span>Weather Stations</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color farm-location-color"></div>
+            <span>Farm Locations</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color boundary-color"></div>
+            <span>Province Boundary</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color ndvi-gradient-color"></div>
+            <span>NDVI Layer</span>
+        </div>
+    </div>
+
+<script>
+    // LAGUNA PROVINCE BOUNDS (Strict boundaries)
+    const lagunaBounds = [
+        [13.9, 121.0],  // Southwest
+        [14.6, 121.6]   // Northeast
+    ];
+    
+    // Laguna Province boundary polygon (accurate coordinates)
+    const lagunaPolygon = [
+        [14.4500, 121.0800], // North
+        [14.4200, 121.4500], // Northeast
+        [14.2500, 121.5500], // East
+        [14.1200, 121.4800], // Southeast
+        [14.0500, 121.3500], // South
+        [14.0200, 121.2000], // Southwest
+        [14.0800, 121.1000], // West
+        [14.2000, 121.0500], // Northwest
+        [14.3500, 121.0800], // North
+        [14.4500, 121.0800]  // Close polygon
+    ];
+    
+    // Initialize map - LAGUNA FOCUSED
+    var map = L.map('map', {
+        center: [14.2085, 121.1746], // Center of Laguna Province
+        zoom: 10,
+        minZoom: 9,
+        maxZoom: 16,
+        zoomControl: true,
+        preferCanvas: false,
+        maxBounds: lagunaBounds, // RESTRICT TO LAGUNA ONLY
+        maxBoundsViscosity: 1.0  // Firm boundaries
+    });
+
+    // Base layer - OpenStreetMap
+    var osmLayer = L.tileLayer(
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution: "&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors",
+            detectRetina: false,
+            maxNativeZoom: 19,
+            maxZoom: 19,
+            minZoom: 0,
+            noWrap: false,
+            opacity: 1,
+            subdomains: "abc",
+            tms: false
+        }
+    ).addTo(map);
+
+    // Satellite layer option
+    var satelliteLayer = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        {
+            attribution: "Tiles &copy; Esri",
+            maxZoom: 18
+        }
+    );
+
+    // NDVI layer from Google Earth Engine (if available)
+    var ndviLayer = null;
+    try {
+        ndviLayer = L.tileLayer(
+            "https://earthengine.googleapis.com/v1/projects/palayanproject/maps/7eeca0d258293c78f8ec1124d32e8b9e-e550ac7ffcf28dd4572bbcf56c30424a/tiles/{z}/{x}/{y}",
+            {
+                attribution: "Google Earth Engine | PALAYAN Project",
+                detectRetina: false,
+                maxZoom: 18,
+                minZoom: 0,
+                noWrap: false,
+                opacity: 0.7,
+                subdomains: "abc",
+                tms: false
+            }
+        );
+        ndviLayer.addTo(map);
+    } catch (error) {
+        console.log("NDVI layer not available, using base map only");
+    }
+
+    // Add Laguna boundary polygon
+    var lagunaPolygonLayer = L.polygon(lagunaPolygon, {
+        color: '#2563eb',
+        weight: 3,
+        opacity: 0.8,
+        fillColor: 'transparent',
+        fillOpacity: 0,
+        dashArray: '10, 5'
+    }).addTo(map);
+
+    // Add boundary tooltip
+    lagunaPolygonLayer.bindTooltip("Laguna Province Boundary", {
+        permanent: false,
+        direction: 'center',
+        className: 'boundary-tooltip'
+    });
+
+    // Weather stations in Laguna (sample data)
+    var weatherStations = [
+        {
+            name: "Science Garden Station",
+            lat: 14.2085,
+            lng: 121.1746,
+            temp: "29.1°C",
+            condition: "Sunny",
+            humidity: "79%",
+            wind: "10.4 kph ESE",
+            rainfall: "0.21 mm"
+        },
+        {
+            name: "Santa Cruz Station", 
+            lat: 14.2789,
+            lng: 121.4161,
+            temp: "28.8°C",
+            condition: "Partly Cloudy",
+            humidity: "81%",
+            wind: "9.2 kph E",
+            rainfall: "0.15 mm"
+        },
+        {
+            name: "Calamba Station",
+            lat: 14.2118,
+            lng: 121.1653,
+            temp: "29.3°C", 
+            condition: "Clear",
+            humidity: "77%",
+            wind: "11.1 kph SE",
+            rainfall: "0.08 mm"
+        },
+        {
+            name: "Los Baños Station",
+            lat: 14.1654,
+            lng: 121.2401,
+            temp: "28.9°C",
+            condition: "Sunny",
+            humidity: "80%",
+            wind: "8.7 kph ESE",
+            rainfall: "0.12 mm"
+        },
+        {
+            name: "Laguna Lake Station",
+            lat: 14.3500,
+            lng: 121.3000,
+            temp: "29.0°C",
+            condition: "Clear",
+            humidity: "82%",
+            wind: "7.5 kph E",
+            rainfall: "0.05 mm"
+        }
+    ];
+
+    // Add weather station markers
+    weatherStations.forEach(function(station) {
+        var marker = L.marker([station.lat, station.lng], {
+            icon: L.AwesomeMarkers.icon({
+                icon: 'thermometer-half',
+                markerColor: 'green',
+                prefix: 'fa',
+                iconColor: 'white'
+            })
+        }).addTo(map);
+
+        marker.bindPopup(`
+            <div style="font-family: 'Space Grotesk', sans-serif; min-width: 250px;">
+                <h4 style="color: #059669; margin-bottom: 10px;">${station.name}</h4>
+                <div style="display: flex; margin-bottom: 10px;">
+                    <div style="flex: 1;">
+                        <div style="font-size: 24px; font-weight: bold;">${station.temp}</div>
+                        <div>${station.condition}</div>
+                    </div>
+                </div>
+                <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; margin-bottom: 10px;">
+                    <div><strong>Humidity:</strong> ${station.humidity}</div>
+                    <div><strong>Wind:</strong> ${station.wind}</div>
+                    <div><strong>Rainfall:</strong> ${station.rainfall}</div>
+                </div>
+                <div style="font-size: 12px; color: #6b7280;">
+                    <i class="fas fa-map-marker-alt"></i> Laguna Province
+                </div>
+            </div>
+        `);
+    });
+
+    // Sample farm locations in Laguna
+    var farmLocations = [
+        {name: "Rice Farm A", lat: 14.1900, lng: 121.1200, size: "2.5 ha", crop: "Rice"},
+        {name: "Rice Farm B", lat: 14.2500, lng: 121.2800, size: "3.2 ha", crop: "Rice"},
+        {name: "Rice Farm C", lat: 14.3200, lng: 121.3400, size: "1.8 ha", crop: "Rice"},
+        {name: "Rice Farm D", lat: 14.1400, lng: 121.2100, size: "4.1 ha", crop: "Rice"}
+    ];
+
+    // Add farm markers
+    farmLocations.forEach(function(farm) {
+        var marker = L.marker([farm.lat, farm.lng], {
+            icon: L.AwesomeMarkers.icon({
+                icon: 'leaf',
+                markerColor: 'red',
+                prefix: 'fa',
+                iconColor: 'white'
+            })
+        }).addTo(map);
+
+        marker.bindPopup(`
+            <div style="font-family: 'Space Grotesk', sans-serif;">
+                <h4 style="color: #dc2626; margin-bottom: 8px;">${farm.name}</h4>
+                <div><strong>Size:</strong> ${farm.size}</div>
+                <div><strong>Primary Crop:</strong> ${farm.crop}</div>
+                <div><strong>Location:</strong> Laguna Province</div>
+            </div>
+        `);
+    });
+
+    // Layer control
+    var baseLayers = {
+        "Street Map": osmLayer,
+        "Satellite": satelliteLayer
+    };
+
+    var overlayLayers = {
+        "Province Boundary": lagunaPolygonLayer
+    };
+
+    if (ndviLayer) {
+        overlayLayers["NDVI Analysis"] = ndviLayer;
+    }
+
+    L.control.layers(baseLayers, overlayLayers, {
+        position: 'topright',
+        collapsed: false
+    }).addTo(map);
+
+    // Fit map to Laguna bounds
+    map.fitBounds(lagunaBounds, { padding: [20, 20] });
+
+    // Add scale control
+    L.control.scale({
+        metric: true,
+        imperial: false,
+        position: 'bottomleft'
+    }).addTo(map);
+
+    // Click handler for coordinates
+    map.on('click', function(e) {
+        L.popup()
+            .setLatLng(e.latlng)
+            .setContent(`
+                <div style="font-family: 'Space Grotesk', sans-serif;">
+                    <strong>Coordinates (Laguna):</strong><br>
+                    Latitude: ${e.latlng.lat.toFixed(6)}<br>
+                    Longitude: ${e.latlng.lng.toFixed(6)}
+                </div>
+            `)
+            .openOn(map);
+    });
+
+    console.log("Laguna-focused rice monitoring map loaded successfully!");
+</script>
+</body>
+</html>
