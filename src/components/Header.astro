@@ -115,17 +115,20 @@ const currentPath = Astro.url.pathname;
 .navbar-nav .nav-link.active::after {
   content: '';
   position: absolute;
-  bottom: -2px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 20px;
+  bottom: 0;
+  left: 0;
+  width: 100%;
   height: 2px;
-  background-color: #ffc107;
-  border-radius: 1px;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24, #f59e0b);
+  border-radius: 1px 1px 0 0;
+  opacity: 1;
+  transform: scaleX(1);
+  animation: activeGlow 1.5s ease-in-out infinite;
+  box-shadow: 0 0 4px rgba(245, 158, 11, 0.4);
 }
 
-/* Theme Toggle Button */
-.theme-toggle-btn {
+/* Theme toggle button with higher specificity */
+button#theme-toggle.theme-toggle-btn {
   transition: all 0.3s ease;
   border-color: rgba(255, 255, 255, 0.5) !important;
   color: white !important;
@@ -137,9 +140,38 @@ const currentPath = Astro.url.pathname;
   justify-content: center;
 }
 
-.theme-toggle-btn i {
+button#theme-toggle.theme-toggle-btn i {
   font-size: 0.875rem;
   transition: all 0.3s ease;
+  opacity: 1 !important;
+  visibility: visible !important;
+  color: white !important;
+  display: inline-block !important;
+}
+
+/* Ensure default moon icon is visible on page load with highest specificity */
+button#theme-toggle.theme-toggle-btn .dark-icon {
+  display: inline-block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  color: white !important;
+}
+
+/* Light icon hidden by default */
+button#theme-toggle.theme-toggle-btn .light-icon {
+  display: none !important;
+}
+
+/* Dark theme shows sun icon instead */
+.dark-theme button#theme-toggle.theme-toggle-btn .dark-icon {
+  display: none !important;
+}
+
+.dark-theme button#theme-toggle.theme-toggle-btn .light-icon {
+  display: inline-block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  color: white !important;
 }
 
 .theme-toggle-btn:hover {
@@ -218,5 +250,16 @@ const currentPath = Astro.url.pathname;
 .navbar-custom .nav-link:hover i,
 .navbar-custom .nav-link.active i {
   color: white;
+}
+
+@keyframes activeGlow {
+  0%, 100% { 
+    opacity: 1;
+    box-shadow: 0 0 4px rgba(245, 158, 11, 0.4);
+  }
+  50% { 
+    opacity: 0.85;
+    box-shadow: 0 0 6px rgba(245, 158, 11, 0.6);
+  }
 }
 </style>
