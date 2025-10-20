@@ -28,9 +28,6 @@ import '../styles/typhoon-animation.css';
             <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
               <i class="fas fa-exclamation-triangle me-1"></i>Damage Assessment
             </span>
-            <span class="badge bg-info text-white px-3 py-2 rounded-pill">
-              <i class="fas fa-save me-1"></i>Simulation Records
-            </span>
           </div>
         </div>
         <div class="col-lg-4 text-center">
@@ -45,11 +42,11 @@ import '../styles/typhoon-animation.css';
     </div>
   </section>
 
-  <div class="container-fluid py-4">
-    <div class="row">
+  <div class="container-fluid py-4 typhoon-simulator">
+    <div class="row h-100">
       <!-- Map Section -->
       <div class="col-lg-8">
-        <div class="card modern-card h-100">
+        <div class="card modern-card map-card">
           <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">
               <i class="fas fa-map me-2"></i>Interactive Typhoon Map
@@ -213,7 +210,7 @@ import '../styles/typhoon-animation.css';
                     </label>
                   </div>
                   <div class="form-check mb-2">
-                    <input class="form-check-input" type="checkbox" id="show-damage-heatmap" checked>
+                    <input class="form-check-input" type="checkbox" id="show-damage-heatmap">
                     <label class="form-check-label" for="show-damage-heatmap">
                       <i class="fas fa-fire text-warning me-1"></i>Damage Heatmap
                     </label>
@@ -292,129 +289,61 @@ import '../styles/typhoon-animation.css';
             </div>
           </div>
 
-          <!-- Simulation History -->
+          <!-- Farmer Preparedness Assessment -->
           <div class="col-12">
             <div class="card modern-card">
               <div class="card-header">
                 <h5 class="mb-0">
-                  <i class="fas fa-history me-2"></i>Simulation History
+                  <i class="fas fa-shield-alt me-2"></i>Farmer Preparedness Assessment
                 </h5>
               </div>
               <div class="card-body">
-                <div id="simulation-history" class="simulation-history">
-                  <div class="text-center text-muted py-3">
-                    <i class="fas fa-clock fa-2x mb-2"></i>
-                    <p>No simulations saved yet</p>
+                <div id="preparedness-summary" class="damage-summary">
+                  <div class="text-center text-muted py-4">
+                    <i class="fas fa-info-circle fa-2x mb-2"></i>
+                    <p>Create a typhoon simulation to see preparedness recommendations</p>
+                  </div>
+                </div>
+
+                <!-- Preparedness Statistics -->
+                <div id="preparedness-stats" class="damage-statistics mb-4">
+                  <!-- Will be populated by JavaScript -->
+                </div>
+                
+                <div id="preparedness-details" class="damage-details d-none">
+                  <div class="stat-item mb-3">
+                    <div class="d-flex justify-content-between">
+                      <span>Priority Actions Needed:</span>
+                      <strong id="priority-actions">0</strong>
+                    </div>
+                  </div>
+                  
+                  <div class="stat-item mb-3">
+                    <div class="d-flex justify-content-between">
+                      <span>Time to Prepare:</span>
+                      <strong id="preparation-time" class="text-warning">Calculate simulation first</strong>
+                    </div>
+                  </div>
+                  
+                  <div class="stat-item mb-3">
+                    <div class="d-flex justify-content-between">
+                      <span>Risk Level:</span>
+                      <strong id="preparedness-risk" class="text-info">Low</strong>
+                    </div>
+                  </div>
+                  
+                  <div class="preparedness-breakdown mt-4">
+                    <h6>Key Actions Required</h6>
+                    <div id="action-list" class="small">
+                      <!-- Will be populated based on simulation results -->
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Advanced Damage Calculator -->
-          <div class="col-12">
-            <div class="card modern-card">
-              <div class="card-header">
-                <h5 class="mb-0">
-                  <i class="fas fa-calculator me-2"></i>Advanced Damage Analysis
-                </h5>
-              </div>
-              <div class="card-body">
-                <div class="calculator-form">
-                  <div class="row g-3">
-                    <div class="col-md-6">
-                      <label for="crop-stage" class="form-label">Crop Stage</label>
-                      <select class="form-select modern-input" id="crop-stage">
-                        <option value="seedling">Seedling (0-20 days)</option>
-                        <option value="tillering">Tillering (21-45 days)</option>
-                        <option value="booting" selected>Booting (46-65 days)</option>
-                        <option value="flowering">Flowering (66-85 days)</option>
-                        <option value="ripening">Ripening (86-120 days)</option>
-                      </select>
-                    </div>
-                    
-                    <div class="col-md-6">
-                      <label for="rice-variety" class="form-label">Rice Variety</label>
-                      <select class="form-select modern-input" id="rice-variety">
-                        <option value="lowland">Lowland Rice</option>
-                        <option value="upland" selected>Upland Rice</option>
-                        <option value="deepwater">Deepwater Rice</option>
-                        <option value="hybrid">Hybrid Varieties</option>
-                      </select>
-                    </div>
-                    
-                    <div class="col-md-6">
-                      <label for="soil-drainage" class="form-label">Soil Drainage</label>
-                      <select class="form-select modern-input" id="soil-drainage">
-                        <option value="poor">Poor Drainage</option>
-                        <option value="moderate" selected>Moderate Drainage</option>
-                        <option value="good">Good Drainage</option>
-                        <option value="excellent">Excellent Drainage</option>
-                      </select>
-                    </div>
-                    
-                    <div class="col-md-6">
-                      <label for="farm-elevation" class="form-label">Farm Elevation (m)</label>
-                      <input type="number" class="form-control modern-input" id="farm-elevation" 
-                             value="42" min="0" max="500">
-                    </div>
-                    
-                    <div class="col-12">
-                      <button type="button" class="btn btn-info w-100" id="calculate-detailed-damage">
-                        <i class="fas fa-calculator me-2"></i>Calculate Detailed Damage
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                
-                <div id="detailed-results" class="detailed-results mt-4 d-none">
-                  <hr>
-                  <h6><i class="fas fa-chart-pie me-2"></i>Detailed Analysis</h6>
-                  
-                  <div class="row g-3 mt-2">
-                    <div class="col-md-6">
-                      <div class="result-card">
-                        <div class="result-title">Wind Damage</div>
-                        <div class="result-value" id="wind-damage-percent">0%</div>
-                        <div class="result-description">Physical crop damage from strong winds</div>
-                      </div>
-                    </div>
-                    
-                    <div class="col-md-6">
-                      <div class="result-card">
-                        <div class="result-title">Flood Damage</div>
-                        <div class="result-value" id="flood-damage-percent">0%</div>
-                        <div class="result-description">Damage from waterlogging and flooding</div>
-                      </div>
-                    </div>
-                    
-                    <div class="col-md-6">
-                      <div class="result-card">
-                        <div class="result-title">Salt Intrusion</div>
-                        <div class="result-value" id="salt-damage-percent">0%</div>
-                        <div class="result-description">Soil salinity from storm surge</div>
-                      </div>
-                    </div>
-                    
-                    <div class="col-md-6">
-                      <div class="result-card">
-                        <div class="result-title">Recovery Time</div>
-                        <div class="result-value" id="recovery-time">0 days</div>
-                        <div class="result-description">Estimated time to restore productivity</div>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div class="adaptation-suggestions mt-4">
-                    <h6><i class="fas fa-lightbulb me-2"></i>Adaptation Suggestions</h6>
-                    <div id="suggestions-list" class="suggestions-list">
-                      <!-- Suggestions will be populated by JavaScript -->
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+
         </div>
       </div>
     </div>
@@ -428,5 +357,6 @@ import '../styles/typhoon-animation.css';
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 
+<script src="../scripts/theme-switcher.js"></script>
 <!-- Load the enhanced typhoon simulation script -->
 <script type="module" src="/src/scripts/typhoon-simulator.ts"></script>

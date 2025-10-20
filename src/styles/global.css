@@ -672,7 +672,7 @@ a:hover {
 .btn-outline-primary:hover {
   background: var(--primary);
   color: white;
-  border-color: var(--primary-dark);
+  border-color: var(--primary);
 }
 
 .btn-outline-primary:focus,

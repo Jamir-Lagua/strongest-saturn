@@ -449,7 +449,7 @@ function updateWindSpeedZones(frameData: any) {
   const baseRadius = frameData.radius;
 
   const windZones = [
-    { threshold: 0.9, color: '#8B0000', opacity: 0.7 },
+    { threshold: 0.9, color: '#DC143C', opacity: 0.6 },
     { threshold: 0.7, color: '#FF4500', opacity: 0.6 },
     { threshold: 0.5, color: '#FF8C00', opacity: 0.5 },
     { threshold: 0.3, color: '#FFD700', opacity: 0.4 },
@@ -574,6 +574,7 @@ function calculateDamagePercentage(windSpeed: number, cropStage: string, soilTyp
 function updateDamageHeatmap() {
   if (animationState.damageHeatmap) {
     map.removeLayer(animationState.damageHeatmap);
+    animationState.damageHeatmap = null;
   }
 
   const heatmapToggle = document.getElementById('show-damage-heatmap') as HTMLInputElement;
@@ -595,7 +596,7 @@ function updateDamageHeatmap() {
         0.4: '#FFA500',
         0.6: '#FF4500',
         0.8: '#FF0000',
-        1.0: '#8B0000'
+        1.0: '#FF4500'
       }
     }).addTo(map);
   }
@@ -1068,6 +1069,48 @@ function updateDamageStatistics() {
       </div>
     `;
   }
+  
+  // Also update preparedness assessment
+  updatePreparednessAssessment(avgDamage, damagedFarms, totalFarms);
+}
+
+function updatePreparednessAssessment(avgDamage: number, damagedFarms: number, totalFarms: number) {
+  const preparednessStats = document.getElementById('preparedness-stats');
+  const preparednessummary = document.getElementById('preparedness-summary');
+  
+  if (preparednessStats && preparednessummary) {
+    // Hide summary, show stats with content
+    preparednessummary.style.display = 'none';
+    
+    // Calculate preparedness metrics based on damage assessment
+    const riskLevel = avgDamage > 70 ? 'High' : avgDamage > 40 ? 'Moderate' : 'Low';
+    const priorityActions = avgDamage > 50 ? 5 : avgDamage > 25 ? 3 : 1;
+    const timeToPrepareFarms = Math.max(0, totalFarms - damagedFarms);
+    
+    // Generate action list based on risk level
+    let actionList = '';
+    if (avgDamage > 50) {
+      actionList = '• Harvest mature crops immediately<br>• Secure equipment and livestock<br>• Reinforce drainage systems<br>• Apply emergency crop protection<br>• Coordinate with local authorities';
+    } else if (avgDamage > 25) {
+      actionList = '• Monitor weather updates closely<br>• Prepare harvesting equipment<br>• Check irrigation and drainage<br>• Stock emergency supplies';
+    } else {
+      actionList = '• Continue monitoring conditions<br>• Maintain regular farm operations<br>• Keep emergency contacts ready';
+    }
+    
+    // Create preparedness statistics content similar to damage statistics
+    preparednessStats.innerHTML = `
+      <div class="preparedness-statistics">
+        <h6>Current Preparedness Recommendations</h6>
+        <p><strong>Priority Actions Needed:</strong> ${priorityActions}</p>
+        <p><strong>Time to Prepare:</strong> ${timeToPrepareFarms > 0 ? `${timeToPrepareFarms} farms unaffected` : 'All farms affected'}</p>
+        <p><strong>Risk Level:</strong> <span class="${riskLevel === 'High' ? 'text-danger' : riskLevel === 'Moderate' ? 'text-warning' : 'text-success'}">${riskLevel}</span></p>
+        <div class="mt-3">
+          <h6>Key Actions Required:</h6>
+          <div class="small">${actionList}</div>
+        </div>
+      </div>
+    `;
+  }
 }
 
 function resetFarmDamage(farmId: string) {
@@ -1303,46 +1346,7 @@ function saveCurrentSimulation() {
   savedSimulations.push(simulationData);
   localStorage.setItem('typhoon-simulations', JSON.stringify(savedSimulations));
   
-  // Update simulation history display
-  updateSimulationHistory();
-  
   showNotification(`Simulation "${simulationData.name}" saved successfully.`, 'success');
-}
-
-function updateSimulationHistory() {
-  const historyContainer = document.getElementById('simulation-history');
-  if (!historyContainer) return;
-  
-  const savedSimulations = JSON.parse(localStorage.getItem('typhoon-simulations') || '[]');
-  
-  if (savedSimulations.length === 0) {
-    historyContainer.innerHTML = `
-      <div class="text-center text-muted py-3">
-        <i class="fas fa-clock fa-2x mb-2"></i>
-        <p>No simulations saved yet</p>
-      </div>
-    `;
-    return;
-  }
-  
-  const historyHtml = savedSimulations.slice(-5).reverse().map((sim: any) => `
-    <div class="simulation-item mb-2 p-2 border rounded">
-      <div class="d-flex justify-content-between align-items-start">
-        <div>
-          <strong>${sim.name}</strong>
-          <br>
-          <small class="text-muted">${new Date(sim.timestamp).toLocaleString()}</small>
-          <br>
-          <small>Affected: ${sim.affectedFarms} farms | Loss: ₱${sim.totalEconomicLoss.toLocaleString()}</small>
-        </div>
-        <button class="btn btn-sm btn-outline-primary" onclick="loadSavedSimulation('${sim.id}')">
-          Load
-        </button>
-      </div>
-    </div>
-  `).join('');
-  
-  historyContainer.innerHTML = historyHtml;
 }
 
 function loadSavedSimulation(simulationId: string) {
@@ -1404,9 +1408,6 @@ document.addEventListener('DOMContentLoaded', () => {
   
   // Initialize active simulation counter
   updateActiveSimulationCounter();
-  
-  // Initialize simulation history
-  updateSimulationHistory();
   
   // Don't auto-load any typhoon - let user select
   console.log('Typhoon simulator initialized. Select a typhoon to begin.');

@@ -16,23 +16,23 @@ const currentPath = Astro.url.pathname;
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto align-items-lg-center">
                     <li class="nav-item">
-                        <a class={`nav-link px-3 ${currentPath === '/' ? 'active fw-semibold' : ''}`} href="/">
+                        <a class={`nav-link px-3 ${currentPath === '/' ? 'active fw-semibold' : ''}`} href="/" data-section="home">
                             <i class="fas fa-home me-1"></i>Home
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class={`nav-link px-3 ${currentPath === '/' ? 'active' : ''}`} href="/#integrated-map-section">
+                        <a class={`nav-link px-3`} href="/#integrated-map-section" data-section="ndvi-map">
                             <i class="fas fa-map me-1"></i>NDVI Map
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class={`nav-link px-3 ${currentPath === '/' ? 'active' : ''}`} href="/#simulation-section">
-                            <i class="fas fa-chart-line me-1"></i>Prediction
+                        <a class={`nav-link px-3`} href="/#supply-section" data-section="national-data">
+                            <i class="fas fa-database me-1"></i>National Data
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class={`nav-link px-3 ${currentPath === '/' ? 'active' : ''}`} href="/#supply-section">
-                            <i class="fas fa-database me-1"></i>National Data
+                        <a class={`nav-link px-3`} href="/#simulation-section" data-section="prediction">
+                            <i class="fas fa-chart-line me-1"></i>Prediction
                         </a>
                     </li>
                     <li class="nav-item">
@@ -48,7 +48,7 @@ const currentPath = Astro.url.pathname;
                     <li class="nav-item ms-lg-2">
                         <button id="theme-toggle" class="btn btn-outline-light btn-sm rounded-circle p-2 theme-toggle-btn" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">
                             <i class="fas fa-moon dark-icon"></i>
-                            <i class="fas fa-sun light-icon d-none"></i>
+                            <i class="fas fa-sun light-icon"></i>
                         </button>
                     </li>
                 </ul>
@@ -149,25 +149,28 @@ button#theme-toggle.theme-toggle-btn i {
   display: inline-block !important;
 }
 
-/* Ensure default moon icon is visible on page load with highest specificity */
-button#theme-toggle.theme-toggle-btn .dark-icon {
+/* Default light mode - show moon icon (click to go dark) */
+html:not(.dark-theme) button#theme-toggle.theme-toggle-btn .dark-icon {
   display: inline-block !important;
   opacity: 1 !important;
   visibility: visible !important;
   color: white !important;
 }
 
-/* Light icon hidden by default */
-button#theme-toggle.theme-toggle-btn .light-icon {
+html:not(.dark-theme) button#theme-toggle.theme-toggle-btn .light-icon {
   display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
 }
 
-/* Dark theme shows sun icon instead */
-.dark-theme button#theme-toggle.theme-toggle-btn .dark-icon {
+/* Dark theme - show sun icon (click to go light) */
+html.dark-theme button#theme-toggle.theme-toggle-btn .dark-icon {
   display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
 }
 
-.dark-theme button#theme-toggle.theme-toggle-btn .light-icon {
+html.dark-theme button#theme-toggle.theme-toggle-btn .light-icon {
   display: inline-block !important;
   opacity: 1 !important;
   visibility: visible !important;

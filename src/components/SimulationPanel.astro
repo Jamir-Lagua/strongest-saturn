@@ -21,7 +21,7 @@
                         <div class="col-md-6">
                             <div class="form-group mb-3">
                                 <label for="rainfall-input" class="form-label">Rainfall (mm/month)</label>
-                                <input type="range" class="form-range" id="rainfall-input" min="0" max="800" value="200">
+                                <input type="range" class="form-range modern-range" id="rainfall-input" min="0" max="800" value="200">
                                 <div class="d-flex justify-content-between">
                                     <small>Low (0mm)</small>
                                     <small id="rainfall-value">200mm</small>
@@ -32,7 +32,7 @@
                         <div class="col-md-6">
                             <div class="form-group mb-3">
                                 <label for="temp-input" class="form-label">Avg. Temperature (°C)</label>
-                                <input type="range" class="form-range" id="temp-input" min="24" max="35" value="28">
+                                <input type="range" class="form-range modern-range" id="temp-input" min="24" max="35" value="28">
                                 <div class="d-flex justify-content-between">
                                     <small>Cool (24°C)</small>
                                     <small id="temp-value">28°C</small>
@@ -46,7 +46,7 @@
                         <div class="col-md-6">
                             <div class="form-group mb-3">
                                 <label for="humidity-input" class="form-label">Relative Humidity (%)</label>
-                                <input type="range" class="form-range" id="humidity-input" min="60" max="95" value="75">
+                                <input type="range" class="form-range modern-range" id="humidity-input" min="60" max="95" value="75">
                                 <div class="d-flex justify-content-between">
                                     <small>Dry (60%)</small>
                                     <small id="humidity-value">75%</small>
@@ -151,3 +151,32 @@
         </div>
     </div>
 </div>
+
+<style>
+.modern-range {
+  height: 8px;
+  background: #e9ecef;
+  border-radius: 10px;
+  appearance: none;
+}
+
+.modern-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #0d6efd;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(13, 110, 253, 0.3);
+}
+
+.modern-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #0d6efd;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 2px 8px rgba(13, 110, 253, 0.3);
+}
+</style>

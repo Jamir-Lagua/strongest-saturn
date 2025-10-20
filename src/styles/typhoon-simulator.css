@@ -28,10 +28,50 @@
   margin-top: 0.5rem;
 }
 
+/* Map takes up most of the viewport height */
 .typhoon-map-container {
-  height: 600px;
+  height: calc(100vh - 300px);
+  min-height: 600px;
+  max-height: 800px;
   position: relative;
   border-radius: 0 0 0.375rem 0.375rem;
+}
+
+#typhoon-map {
+  background-color: #f0f0f0;
+}
+
+/* Ensure map card uses full available height */
+.typhoon-simulator .map-card {
+  height: calc(100vh - 200px);
+  min-height: 700px;
+}
+
+/* Make the card body fill the remaining space */
+.typhoon-simulator .map-card .card-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+}
+
+/* Control panel styling for better vertical distribution */
+.typhoon-simulator .col-lg-4 {
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+}
+
+.typhoon-simulator .simulation-controls {
+  margin-bottom: 1.5rem;
+}
+
+/* Ensure good spacing in the control panel */
+.typhoon-simulator .control-group {
+  margin-bottom: 1.5rem;
+}
+
+.typhoon-simulator .control-group:last-child {
+  margin-bottom: 0;
 }
 
 .map-legend {
@@ -76,6 +116,7 @@
   border-radius: 1rem;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
+  background-color: #ffffff;
 }
 
 .modern-card:hover {
@@ -90,15 +131,59 @@
   padding: 1.25rem;
 }
 
+.modern-card .card-body {
+  background-color: #ffffff;
+  color: #212529;
+}
+
+/* Light mode form controls */
+.modern-card .form-select,
+.modern-card .form-control,
+.modern-card .btn {
+  background-color: #ffffff;
+  border-color: #ced4da;
+  color: #495057;
+}
+
+.modern-card .form-label {
+  color: #212529;
+}
+
+.modern-card .text-muted {
+  color: #6c757d !important;
+}
+
 .dark-theme .modern-card {
-  background-color: var(--bg-card);
+  background-color: var(--bg-card) !important;
   border-color: var(--border-color);
+  color: var(--text-primary);
 }
 
 .dark-theme .modern-card .card-header {
   background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
   border-color: var(--border-color);
   color: var(--text-primary);
+}
+
+.dark-theme .modern-card .card-body {
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary);
+}
+
+/* Dark theme form controls */
+.dark-theme .modern-card .form-select,
+.dark-theme .modern-card .form-control {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.dark-theme .modern-card .form-label {
+  color: var(--text-primary);
+}
+
+.dark-theme .modern-card .text-muted {
+  color: var(--text-muted) !important;
 }
 
 .modern-input {
@@ -286,27 +371,7 @@
   background-color: #374151;
 }
 
-.simulation-history {
-  max-height: 300px;
-  overflow-y: auto;
-}
 
-.simulation-item {
-  padding: 1rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.5rem;
-  margin-bottom: 0.75rem;
-  transition: all 0.2s ease;
-  cursor: pointer;
-  background: rgba(255, 255, 255, 0.8);
-}
-
-.simulation-item:hover {
-  background: rgba(255, 255, 255, 1);
-  border-color: #3b82f6;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  transform: translateY(-1px);
-}
 
 .dark-theme .simulation-item {
   background: rgba(30, 41, 59, 0.8);
@@ -326,78 +391,6 @@
   background: #3b82f6;
   border: 2px solid #ffffff;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-}
-
-.result-card {
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-  border-radius: 0.75rem;
-  padding: 1.25rem;
-  text-align: center;
-  border: 1px solid #e2e8f0;
-  transition: all 0.3s ease;
-}
-
-.result-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.dark-theme .result-card {
-  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-  border-color: var(--border-color);
-}
-
-.result-title {
-  font-size: 0.875rem;
-  color: #64748b;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-}
-
-.dark-theme .result-title {
-  color: #94a3b8;
-}
-
-.result-value {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #dc2626;
-  margin-bottom: 0.25rem;
-}
-
-.result-description {
-  font-size: 0.75rem;
-  color: #9ca3af;
-}
-
-.dark-theme .result-description {
-  color: #6b7280;
-}
-
-.suggestions-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.suggestion-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: 1rem;
-  background: rgba(59, 130, 246, 0.05);
-  border-radius: 0.5rem;
-  border-left: 4px solid #3b82f6;
-}
-
-.dark-theme .suggestion-item {
-  background: rgba(59, 130, 246, 0.1);
-}
-
-.suggestion-icon {
-  color: #3b82f6;
-  margin-top: 0.125rem;
-  flex-shrink: 0;
 }
 
 .suggestion-content h6 {
@@ -420,9 +413,30 @@
   color: var(--text-secondary);
 }
 
+/* Tablet adjustments */
+@media (max-width: 992px) {
+  .typhoon-simulator .map-card {
+    height: auto;
+    min-height: 500px;
+  }
+  
+  .typhoon-map-container {
+    height: 500px;
+    min-height: 500px;
+  }
+}
+
+/* Mobile adjustments */
 @media (max-width: 768px) {
+  .typhoon-simulator .map-card {
+    height: auto;
+    min-height: 400px;
+    margin-bottom: 2rem;
+  }
+  
   .typhoon-map-container {
     height: 400px;
+    min-height: 400px;
   }
 
   .map-legend {
@@ -447,4 +461,39 @@
   .control-group .d-flex .btn {
     width: 100%;
   }
+}
+
+/* Farmer Preparedness Assessment Styles */
+.preparedness-summary {
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preparedness-statistics .stat-item {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.preparedness-statistics .stat-item:last-child {
+  border-bottom: none;
+}
+
+#action-list {
+  background: #f8f9fa;
+  padding: 1rem;
+  border-radius: 0.375rem;
+  border-left: 4px solid #17a2b8;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.dark-theme #action-list {
+  background: #374151;
+  color: #e2e8f0;
+}
+
+.dark-theme .preparedness-statistics .stat-item {
+  border-color: #4a5568;
 }
