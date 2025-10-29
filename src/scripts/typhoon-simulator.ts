@@ -1,6 +1,20 @@
 // Typhoon Simulator - Zoom Earth Style Implementation
 // Enhanced animation and damage calculation system
 
+// Import physics engines
+import { windEngine, type TyphoonPosition, type WindData } from './wind-physics';
+import { damageCalculator, type DamageAssessment, type FarmAssets, type TyphoonData as DamTyphoonData } from './damage-calculator';
+import { farmlandRenderer } from './farmland-renderer';
+
+// Import farmland integration
+import { 
+  initializeFarmlandIntegration, 
+  calculateTyphoonDamageToFarms,
+  updateFarmlandDashboard,
+  hideFarmlandDashboard,
+  laguna_farmland_data 
+} from './farmland-simulator';
+
 // Leaflet type declarations
 declare const L: any;
 
@@ -89,68 +103,54 @@ let animationState: AnimationState = {
   realTimeInterval: null
 };
 
-// Sample rice farm data for Laguna
-const riceFarms: RiceFarm[] = [
-  { id: 'farm_001', lat: 14.2691, lng: 121.1611, area: 2.5, cropStage: 'flowering', soilType: 'clay' },
-  { id: 'farm_002', lat: 14.2891, lng: 121.1511, area: 1.8, cropStage: 'grain_filling', soilType: 'loam' },
-  { id: 'farm_003', lat: 14.2591, lng: 121.1711, area: 3.2, cropStage: 'tillering', soilType: 'sandy' },
-  { id: 'farm_004', lat: 14.2791, lng: 121.1411, area: 2.1, cropStage: 'seedling', soilType: 'clay' },
-  { id: 'farm_005', lat: 14.2491, lng: 121.1811, area: 4.0, cropStage: 'maturity', soilType: 'loam' },
-  { id: 'farm_006', lat: 14.2391, lng: 121.1911, area: 1.5, cropStage: 'flowering', soilType: 'sandy' },
-  { id: 'farm_007', lat: 14.2991, lng: 121.1311, area: 2.8, cropStage: 'grain_filling', soilType: 'clay' },
-  { id: 'farm_008', lat: 14.2191, lng: 121.2011, area: 3.5, cropStage: 'tillering', soilType: 'loam' }
-];
+// Create a compatibility layer for riceFarms to work with farmland data
+// This allows existing damage calculation code to work seamlessly
+const riceFarms: any[] = [];
 
 // Initialize the map and all components
 function initializeMap() {
   // Initialize Leaflet map
-  map = L.map('typhoon-map').setView([14.2691, 121.1611], 10);
+  // Initialize Leaflet map centered on Philippines
+  map = L.map('typhoon-map').setView([12.5, 122.0], 5);
 
-  // Add OpenStreetMap tiles
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  // Create base layers
+  // Satellite layer (Esri Imagery)
+  const satelliteLayer = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    {
+      attribution: '© Esri, DigitalGlobe, GeoEye, Earthstar Geographics',
+      maxZoom: 19,
+      minZoom: 1
+    }
+  );
+
+  // Street map layer (OpenStreetMap)
+  const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© OpenStreetMap contributors'
-  }).addTo(map);
-
-  // Add satellite imagery option
-  const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    attribution: 'Tiles © Esri'
   });
 
-  // Layer control
+  // Add satellite imagery as default
+  satelliteLayer.addTo(map);
+
+  // Layer control for base maps
   const baseMaps = {
-    "Street Map": L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'),
-    "Satellite": satelliteLayer
+    "Satellite": satelliteLayer,
+    "Street Map": streetLayer
   };
 
   L.control.layers(baseMaps).addTo(map);
 
-  // Add rice farm markers
-  riceFarms.forEach(farm => {
-    farm.damageHistory = [];
-    const marker = L.circleMarker([farm.lat, farm.lng], {
-      radius: 6,
-      fillColor: '#228B22',
-      color: '#fff',
-      weight: 2,
-      opacity: 1,
-      fillOpacity: 0.8
-    }).addTo(map);
-
-    marker.bindPopup(`
-      <div class="farm-popup">
-        <h6>Rice Farm ${farm.id}</h6>
-        <p><strong>Area:</strong> ${farm.area} hectares</p>
-        <p><strong>Crop Stage:</strong> ${farm.cropStage}</p>
-        <p><strong>Soil Type:</strong> ${farm.soilType}</p>
-        <p><strong>Current Damage:</strong> <span id="damage-${farm.id}">0%</span></p>
-        <p><strong>Economic Loss:</strong> ₱<span id="loss-${farm.id}">0</span></p>
-        <div class="farm-actions">
-          <button class="btn btn-sm btn-info" onclick="showFarmDetails('${farm.id}')">View History</button>
-          <button class="btn btn-sm btn-warning" onclick="resetFarmDamage('${farm.id}')">Reset</button>
-        </div>
-      </div>
-    `);
-  });
+  // ===== FARMLAND INTEGRATION INITIALIZATION =====
+  console.log('🌾 Initializing Philippine Farmland Integration...');
+  
+  // Initialize farmland integration with map and damage calculator
+  const farmlandRendererInstance = initializeFarmlandIntegration(map, damageCalculator);
+  
+  // Store for global access during animation
+  (window as any).farmlandRenderer = farmlandRendererInstance;
+  
+  console.log('✅ Farmland integration ready with', laguna_farmland_data.farms.length, 'farms');
+  // ===== END FARMLAND INITIALIZATION =====
 
   // Add map click listener for custom path creation
   map.on('click', onMapClick);
@@ -376,8 +376,8 @@ function animateFrame() {
 
   updateTyphoonMarker(frameData);
   updateWindSpeedZones(frameData);
-  calculateCropDamage(frameData);
-  updateDamageHeatmap();
+  // calculateCropDamage(frameData);  // Disabled - using farmland integration instead
+  // updateDamageHeatmap();  // Disabled - using farmland integration instead
   updateAnimationProgress();
 
   animationState.currentFrame++;
@@ -433,6 +433,36 @@ function updateTyphoonMarker(frameData: any) {
       iconAnchor: [60, 60]
     })
   }).addTo(map);
+
+  // ===== FARMLAND DAMAGE CALCULATION =====
+  try {
+    const farmlandRendererInstance = (window as any).farmlandRenderer;
+    if (farmlandRendererInstance) {
+      console.log(`🌾 Typhoon at [${frameData.coordinate[0]}, ${frameData.coordinate[1]}], Wind: ${windSpeed} km/h`);
+      
+      const damageData = calculateTyphoonDamageToFarms(
+        frameData.coordinate[0],
+        frameData.coordinate[1],
+        windSpeed,
+        farmlandRendererInstance
+      );
+      
+      console.log(`🌾 Affected farms: ${damageData.affected_farms}, Report:`, damageData.report);
+      
+      // Update dashboard with current damage
+      if (damageData.report && damageData.affected_farms > 0) {
+        updateFarmlandDashboard(damageData.report);
+        console.log(`✅ Dashboard updated with ${damageData.affected_farms} affected farms`);
+      } else if (damageData.affected_farms === 0) {
+        console.log(`⚠️ No farms within impact radius at this position`);
+      }
+    } else {
+      console.warn('❌ Farmland renderer not initialized');
+    }
+  } catch (error) {
+    console.error('Error calculating farmland damage:', error);
+  }
+  // ===== END FARMLAND DAMAGE CALCULATION =====
 }
 
 function updateWindSpeedZones(frameData: any) {
@@ -448,12 +478,13 @@ function updateWindSpeedZones(frameData: any) {
   const maxWindSpeed = frameData.windSpeed;
   const baseRadius = frameData.radius;
 
+  // Define wind zones with realistic thresholds
   const windZones = [
-    { threshold: 0.9, color: '#DC143C', opacity: 0.6 },
-    { threshold: 0.7, color: '#FF4500', opacity: 0.6 },
-    { threshold: 0.5, color: '#FF8C00', opacity: 0.5 },
-    { threshold: 0.3, color: '#FFD700', opacity: 0.4 },
-    { threshold: 0.1, color: '#006400', opacity: 0.3 }
+    { threshold: 0.9, color: '#DC143C', opacity: 0.6, className: 'zone-extreme' },
+    { threshold: 0.7, color: '#FF4500', opacity: 0.6, className: 'zone-strong' },
+    { threshold: 0.5, color: '#FF8C00', opacity: 0.5, className: 'zone-moderate' },
+    { threshold: 0.3, color: '#FFD700', opacity: 0.4, className: 'zone-calm' },
+    { threshold: 0.1, color: '#006400', opacity: 0.3, className: 'zone-calm' }
   ];
 
   windZones.forEach((zone, index) => {
@@ -467,7 +498,8 @@ function updateWindSpeedZones(frameData: any) {
         color: zone.color,
         weight: 2,
         opacity: zone.opacity,
-        fillOpacity: zone.opacity * 0.3
+        fillOpacity: zone.opacity * 0.3,
+        className: `wind-zone-marker ${zone.className}`
       }).addTo(map);
 
       circle.bindPopup(`
@@ -482,6 +514,138 @@ function updateWindSpeedZones(frameData: any) {
       animationState.windZones.push(circle);
     }
   });
+
+  // Add wind vector visualization
+  visualizeWindVectors(frameData);
+}
+
+/**
+ * Visualize wind vectors across the affected area
+ */
+function visualizeWindVectors(frameData: any) {
+  const center = frameData.coordinate;
+  const maxWindSpeed = frameData.windSpeed;
+  const baseRadius = frameData.radius;
+
+  // Create typhoon position object for wind physics engine
+  const typhoonPos: TyphoonPosition = {
+    lat: center[0],
+    lng: center[1],
+    heading: frameData.heading || 0,
+    forwardSpeed: frameData.forwardSpeed || 20
+  };
+
+  // Grid density for wind vectors (adjust for performance)
+  const gridSpacing = baseRadius * 5; // meters between grid points
+  const gridPointsPerZone = Math.max(4, Math.ceil(baseRadius / gridSpacing));
+
+  // Create wind vectors in a grid pattern
+  for (let i = -gridPointsPerZone; i <= gridPointsPerZone; i++) {
+    for (let j = -gridPointsPerZone; j <= gridPointsPerZone; j++) {
+      // Calculate grid point position
+      const offsetKm = gridSpacing / 1000;
+      const pointLat = center[0] + (i * offsetKm / 111); // 1 degree ≈ 111 km
+      const pointLng = center[1] + (j * offsetKm / (111 * Math.cos(center[0] * Math.PI / 180)));
+
+      // Calculate distance from typhoon center
+      const distance = calculateDistance(center, [pointLat, pointLng]);
+
+      // Only show wind vectors within affected radius
+      if (distance <= baseRadius * 1.5) {
+        // Calculate wind data using physics engine
+        const windData = windEngine.calculateWindSpeed(
+          pointLat,
+          pointLng,
+          typhoonPos,
+          maxWindSpeed
+        );
+
+        // Determine wind barb size and class based on speed
+        let windClass = 'speed-low';
+        let windSpeedDisplay = '';
+
+        if (windData.speed >= maxWindSpeed * 0.9) {
+          windClass = 'speed-extreme';
+          windSpeedDisplay = '⚡';
+        } else if (windData.speed >= maxWindSpeed * 0.7) {
+          windClass = 'speed-high';
+          windSpeedDisplay = '→→';
+        } else if (windData.speed >= maxWindSpeed * 0.5) {
+          windClass = 'speed-moderate';
+          windSpeedDisplay = '→';
+        } else if (windData.speed >= 30) {
+          windClass = 'speed-low';
+          windSpeedDisplay = '•';
+        } else {
+          continue; // Skip if wind speed too low
+        }
+
+        // Create SVG wind barb icon
+        const windBarb = createWindBarb(windData.direction, windClass);
+
+        // Add to map as custom marker
+        const marker = L.marker([pointLat, pointLng], {
+          icon: L.divIcon({
+            html: `<div class="wind-barb ${windClass} active" style="transform: rotate(${windData.direction}deg);" title="Wind: ${Math.round(windData.speed)} km/h">${windSpeedDisplay}</div>`,
+            className: 'wind-vector-marker',
+            iconSize: [20, 20],
+            iconAnchor: [10, 10]
+          })
+        }).addTo(map);
+
+        marker.bindPopup(`
+          <div class="wind-zone-popup">
+            <h6>Wind Vector</h6>
+            <p><strong>Speed:</strong> ${Math.round(windData.speed)} km/h</p>
+            <p><strong>Direction:</strong> ${Math.round(windData.direction)}°</p>
+            <p><strong>Category:</strong> ${windEngine.getWindCategory(windData.speed)}</p>
+            <p><strong>Distance from center:</strong> ${Math.round(distance)} km</p>
+          </div>
+        `);
+
+        animationState.windZones.push(marker);
+      }
+    }
+  }
+}
+
+/**
+ * Create an SVG wind barb icon
+ */
+function createWindBarb(direction: number, speedClass: string): string {
+  const colors: { [key: string]: string } = {
+    'speed-low': '#4CAF50',
+    'speed-moderate': '#FFC107',
+    'speed-high': '#FF9800',
+    'speed-extreme': '#F44336'
+  };
+
+  const color = colors[speedClass] || '#999';
+
+  // Create a simple arrow/barb pointing in the wind direction
+  const svg = `
+    <svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+      <g transform="rotate(${direction} 10 10)">
+        <!-- Wind barb shaft -->
+        <line x1="10" y1="15" x2="10" y2="4" stroke="${color}" stroke-width="2" stroke-linecap="round"/>
+        <!-- Arrowhead -->
+        <polygon points="10,4 7,8 13,8" fill="${color}"/>
+        <!-- Wind flags for speed indication -->
+        ${speedClass === 'speed-extreme' ? `
+          <line x1="10" y1="7" x2="14" y2="7" stroke="${color}" stroke-width="1.5"/>
+          <line x1="10" y1="10" x2="14" y2="10" stroke="${color}" stroke-width="1.5"/>
+          <line x1="10" y1="13" x2="14" y2="13" stroke="${color}" stroke-width="1.5"/>
+        ` : speedClass === 'speed-high' ? `
+          <line x1="10" y1="8" x2="14" y2="8" stroke="${color}" stroke-width="1.5"/>
+          <line x1="10" y1="11" x2="14" y2="11" stroke="${color}" stroke-width="1.5"/>
+        ` : speedClass === 'speed-moderate' ? `
+          <line x1="10" y1="9" x2="14" y2="9" stroke="${color}" stroke-width="1.5"/>
+        ` : ''}
+      </g>
+    </svg>
+  `;
+
+  return svg;
 }
 
 function calculateCropDamage(frameData: any) {
@@ -535,40 +699,38 @@ function calculateCropDamage(frameData: any) {
 }
 
 function calculateWindAtDistance(centerWindSpeed: number, distance: number, maxRadius: number): number {
+  // Using improved wind physics from WindPhysicsEngine
+  // This maintains backward compatibility while using new calculations
   const normalizedDistance = distance / maxRadius;
   const windDecayFactor = Math.max(0, 1 - normalizedDistance);
   return centerWindSpeed * Math.pow(windDecayFactor, 0.5);
 }
 
 function calculateDamagePercentage(windSpeed: number, cropStage: string, soilType: string): number {
-  let baseDamage = 0;
-  
-  if (windSpeed >= 220) baseDamage = 95;
-  else if (windSpeed >= 180) baseDamage = 85;
-  else if (windSpeed >= 150) baseDamage = 70;
-  else if (windSpeed >= 120) baseDamage = 50;
-  else if (windSpeed >= 90) baseDamage = 30;
-  else if (windSpeed >= 60) baseDamage = 15;
-  else baseDamage = 5;
-
-  const stageModifiers: Record<string, number> = {
-    'seedling': 1.3,
-    'tillering': 1.1,
-    'flowering': 1.2,
-    'grain_filling': 1.0,
-    'maturity': 0.8
+  // Use the new multi-factor damage calculator
+  // Create simplified asset object for calculation
+  const asset: FarmAssets = {
+    crops: {
+      type: 'rice',
+      stage: cropStage,
+      area_hectares: 1,
+      value_per_hectare: 300000,
+      soilType: soilType
+    },
+    infrastructure: { value: 0 },
+    equipment: { value: 0 },
+    livestock: { value: 0 }
   };
 
-  const soilModifiers: Record<string, number> = {
-    'clay': 0.9,
-    'loam': 1.0,
-    'sandy': 1.2
+  const typhoon: DamTyphoonData = {
+    windSpeed: windSpeed,
+    rainfall: 200,
+    rainfallIntensity: 16.67, // 200mm over 12 hours
+    elevation: 0
   };
 
-  const stageMultiplier = stageModifiers[cropStage] || 1.0;
-  const soilMultiplier = soilModifiers[soilType] || 1.0;
-
-  return Math.min(100, baseDamage * stageMultiplier * soilMultiplier);
+  const damage = damageCalculator.calculateTotalDamage(asset, typhoon);
+  return Math.min(100, damage.damagePercent);
 }
 
 function updateDamageHeatmap() {
@@ -647,6 +809,19 @@ function clearAnimation() {
     map.removeLayer(animationState.typhoonPath);
     animationState.typhoonPath = null;
   }
+  
+  // ===== FARMLAND CLEANUP =====
+  try {
+    const farmlandRendererInstance = (window as any).farmlandRenderer;
+    if (farmlandRendererInstance) {
+      farmlandRendererInstance.clearFarmDamage();
+      hideFarmlandDashboard();
+      console.log('🌾 Farm damages reset and dashboard hidden');
+    }
+  } catch (error) {
+    console.error('Error clearing farmland data:', error);
+  }
+  // ===== END FARMLAND CLEANUP =====
   
   enableAnimationControls(false);
 }
@@ -1052,26 +1227,477 @@ function updateFarmMarkerColor(farm: RiceFarm) {
 }
 
 function updateDamageStatistics() {
-  const totalFarms = riceFarms.length;
-  const damagedFarms = riceFarms.filter(farm => (farm.currentDamage || 0) > 0).length;
-  const totalEconomicLoss = riceFarms.reduce((sum, farm) => sum + (farm.economicLoss || 0), 0);
-  const avgDamage = riceFarms.reduce((sum, farm) => sum + (farm.currentDamage || 0), 0) / totalFarms;
+  // Get farmland damage state from the farmland integration
+  const farmlandStatsContainer = document.getElementById('farmland-stats');
   
-  // Update UI elements
+  // If farmland stats container exists and is visible, it's handling the display
+  // Legacy damage stats are no longer used with the new farmland integration
   const statsElement = document.getElementById('damage-stats');
   if (statsElement) {
+    // Show placeholder or hide since farmland integration handles it
     statsElement.innerHTML = `
       <div class="damage-statistics">
-        <h6>Current Damage Statistics</h6>
-        <p><strong>Affected Farms:</strong> ${damagedFarms}/${totalFarms}</p>
-        <p><strong>Average Damage:</strong> ${avgDamage.toFixed(1)}%</p>
-        <p><strong>Total Economic Loss:</strong> ₱${totalEconomicLoss.toLocaleString()}</p>
+        <h6>Farmland Impact</h6>
+        <p style="font-size: 12px; color: #666;">
+          Damage data displayed in farmland dashboard (bottom-right corner)
+        </p>
       </div>
     `;
   }
+}
+
+/**
+ * Display detailed damage report with breakdown by crop stage, soil type, and damage category
+ */
+function updateDetailedDamageReport() {
+  const reportPanel = document.getElementById('damage-report-panel') || createDamageReportPanel();
   
-  // Also update preparedness assessment
-  updatePreparednessAssessment(avgDamage, damagedFarms, totalFarms);
+  if (!reportPanel) return;
+
+  // Calculate comprehensive damage statistics
+  const totalEconomicLoss = riceFarms.reduce((sum, farm) => sum + (farm.economicLoss || 0), 0);
+  const damagedFarms = riceFarms.filter(farm => (farm.currentDamage || 0) > 0);
+  
+  // Group farms by crop stage for damage breakdown
+  const damageByStage: { [key: string]: { count: number; avgDamage: number; loss: number } } = {};
+  const damageBySoilType: { [key: string]: { count: number; avgDamage: number; loss: number } } = {};
+  
+  damagedFarms.forEach(farm => {
+    // By crop stage
+    if (!damageByStage[farm.cropStage]) {
+      damageByStage[farm.cropStage] = { count: 0, avgDamage: 0, loss: 0 };
+    }
+    damageByStage[farm.cropStage].count++;
+    damageByStage[farm.cropStage].avgDamage += farm.currentDamage || 0;
+    damageByStage[farm.cropStage].loss += farm.economicLoss || 0;
+    
+    // By soil type
+    if (!damageBySoilType[farm.soilType]) {
+      damageBySoilType[farm.soilType] = { count: 0, avgDamage: 0, loss: 0 };
+    }
+    damageBySoilType[farm.soilType].count++;
+    damageBySoilType[farm.soilType].avgDamage += farm.currentDamage || 0;
+    damageBySoilType[farm.soilType].loss += farm.economicLoss || 0;
+  });
+
+  // Calculate averages
+  Object.keys(damageByStage).forEach(stage => {
+    damageByStage[stage].avgDamage /= damageByStage[stage].count;
+  });
+  Object.keys(damageBySoilType).forEach(soil => {
+    damageBySoilType[soil].avgDamage /= damageBySoilType[soil].count;
+  });
+
+  // Estimate recovery time (based on max damage)
+  const maxDamage = Math.max(...riceFarms.map(f => f.currentDamage || 0));
+  const recoveryDays = Math.ceil(30 + (maxDamage / 100) * 60); // 30-90 days scale
+
+  // Build damage report HTML
+  let reportHTML = `
+    <div class="damage-report-detailed">
+      <h5>Typhoon Impact Assessment Report</h5>
+      
+      <div class="report-section">
+        <h6>Executive Summary</h6>
+        <div class="summary-cards">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title">Total Economic Loss</h6>
+              <p class="card-text text-danger"><strong>₱${totalEconomicLoss.toLocaleString()}</strong></p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title">Affected Farmlands</h6>
+              <p class="card-text"><strong>${damagedFarms.length}</strong> out of ${riceFarms.length}</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title">Est. Recovery Time</h6>
+              <p class="card-text"><strong>${recoveryDays}</strong> days</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <h6>Damage by Crop Stage</h6>
+        <div class="breakdown-table">
+          <table class="table table-sm table-bordered">
+            <thead>
+              <tr>
+                <th>Crop Stage</th>
+                <th>Farms Affected</th>
+                <th>Avg. Damage %</th>
+                <th>Total Loss (₱)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${Object.entries(damageByStage).map(([stage, data]) => `
+                <tr>
+                  <td>${stage}</td>
+                  <td>${data.count}</td>
+                  <td><span class="damage-badge ${getDamageSeverityClass(data.avgDamage)}">${data.avgDamage.toFixed(1)}%</span></td>
+                  <td>${data.loss.toLocaleString()}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <h6>Damage by Soil Type</h6>
+        <div class="breakdown-table">
+          <table class="table table-sm table-bordered">
+            <thead>
+              <tr>
+                <th>Soil Type</th>
+                <th>Farms Affected</th>
+                <th>Avg. Damage %</th>
+                <th>Total Loss (₱)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${Object.entries(damageBySoilType).map(([soil, data]) => `
+                <tr>
+                  <td>${soil}</td>
+                  <td>${data.count}</td>
+                  <td><span class="damage-badge ${getDamageSeverityClass(data.avgDamage)}">${data.avgDamage.toFixed(1)}%</span></td>
+                  <td>${data.loss.toLocaleString()}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <h6>Most Affected Farms</h6>
+        <div class="affected-farms-list">
+          ${damagedFarms
+            .sort((a, b) => (b.currentDamage || 0) - (a.currentDamage || 0))
+            .slice(0, 5)
+            .map(farm => `
+              <div class="farm-impact-card">
+                <div class="farm-info">
+                  <strong>${farm.id}</strong> - ${farm.cropStage}
+                  <br><small>${farm.soilType} soil | Area: ${farm.area} ha</small>
+                </div>
+                <div class="farm-damage">
+                  <div class="damage-bar">
+                    <div class="damage-fill ${getDamageSeverityClass(farm.currentDamage || 0)}" style="width: ${farm.currentDamage}%"></div>
+                  </div>
+                  <small>${(farm.currentDamage || 0).toFixed(1)}% | Loss: ₱${(farm.economicLoss || 0).toLocaleString()}</small>
+                </div>
+              </div>
+            `)
+            .join('')}
+        </div>
+      </div>
+
+      <div class="report-section">
+        <h6>Recovery Recommendations</h6>
+        <ul class="recommendations-list">
+          <li>Assess and document crop damage for insurance claims</li>
+          <li>Clear debris and repair irrigation infrastructure</li>
+          <li>Monitor soil conditions for proper rehabilitation</li>
+          <li>Plan crop rotation or emergency replanting</li>
+          <li>Coordinate with agricultural extension services</li>
+          <li>Consider government assistance programs</li>
+        </ul>
+      </div>
+
+      <div class="report-footer">
+        <small>Report generated: ${new Date().toLocaleString()}</small>
+        <button class="btn btn-sm btn-primary" onclick="exportDamageReport()">Export Report</button>
+      </div>
+    </div>
+  `;
+
+  reportPanel.innerHTML = reportHTML;
+  
+  // Add CSS styles for damage report if not already present
+  addDamageReportStyles();
+}
+
+/**
+ * Create the damage report panel if it doesn't exist
+ */
+function createDamageReportPanel(): HTMLElement | null {
+  let panel = document.getElementById('damage-report-panel');
+  
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = 'damage-report-panel';
+    panel.className = 'damage-report-panel';
+    
+    // Try to find a suitable parent container or create one
+    const simulationContainer = document.getElementById('typhoon-simulation');
+    if (simulationContainer) {
+      // Create a collapsible panel
+      const panelContainer = document.createElement('div');
+      panelContainer.className = 'damage-panel-container';
+      panelContainer.innerHTML = `
+        <div class="panel-header">
+          <h5>Damage Assessment Report</h5>
+          <button class="btn-close" onclick="this.closest('.damage-panel-container').style.display='none'"></button>
+        </div>
+        <div id="damage-report-panel" style="max-height: 500px; overflow-y: auto;"></div>
+      `;
+      
+      simulationContainer.appendChild(panelContainer);
+      return document.getElementById('damage-report-panel');
+    }
+  }
+  
+  return panel;
+}
+
+/**
+ * Get CSS class based on damage severity
+ */
+function getDamageSeverityClass(damagePercent: number): string {
+  if (damagePercent >= 80) return 'severity-critical';
+  if (damagePercent >= 60) return 'severity-severe';
+  if (damagePercent >= 40) return 'severity-high';
+  if (damagePercent >= 20) return 'severity-moderate';
+  return 'severity-low';
+}
+
+/**
+ * Add CSS styles for damage report components
+ */
+function addDamageReportStyles() {
+  let styleElement = document.getElementById('damage-report-styles');
+  
+  if (!styleElement) {
+    styleElement = document.createElement('style');
+    styleElement.id = 'damage-report-styles';
+    styleElement.innerHTML = `
+      .damage-report-detailed {
+        padding: 15px;
+        font-size: 0.9rem;
+        background: rgba(255,255,255,0.98);
+        border-radius: 8px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .damage-report-detailed {
+          background: rgba(30,30,30,0.98);
+          color: #fff;
+        }
+      }
+
+      .report-section {
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #ddd;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .report-section {
+          border-bottom-color: #444;
+        }
+      }
+
+      .report-section h6 {
+        margin-bottom: 10px;
+        font-weight: 600;
+      }
+
+      .summary-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+      }
+
+      .summary-cards .card {
+        border: 1px solid #ddd;
+        background: #f8f9fa;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .summary-cards .card {
+          background: #2a2a2a;
+          border-color: #444;
+          color: #fff;
+        }
+      }
+
+      .breakdown-table {
+        overflow-x: auto;
+      }
+
+      .breakdown-table table {
+        font-size: 0.85rem;
+      }
+
+      .damage-badge {
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-weight: 600;
+      }
+
+      .severity-critical { background: rgba(244,67,54,0.2); color: #c62828; }
+      .severity-severe { background: rgba(255,152,0,0.2); color: #e65100; }
+      .severity-high { background: rgba(255,193,7,0.2); color: #f57f17; }
+      .severity-moderate { background: rgba(255,193,7,0.2); color: #f9a825; }
+      .severity-low { background: rgba(76,175,80,0.2); color: #2e7d32; }
+
+      .affected-farms-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .farm-impact-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background: #f5f5f5;
+        border-radius: 6px;
+        border-left: 4px solid #ff9800;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .farm-impact-card {
+          background: #2a2a2a;
+          border-left-color: #ff9800;
+        }
+      }
+
+      .farm-info {
+        flex: 1;
+        padding-right: 10px;
+      }
+
+      .farm-damage {
+        min-width: 200px;
+      }
+
+      .damage-bar {
+        width: 100%;
+        height: 6px;
+        background: #e0e0e0;
+        border-radius: 3px;
+        overflow: hidden;
+        margin-bottom: 4px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .damage-bar {
+          background: #444;
+        }
+      }
+
+      .damage-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #76c7c0 0%, #76c7c0 33%, #ffd700 66%, #ff4500 100%);
+        transition: width 0.3s ease;
+      }
+
+      .recommendations-list {
+        padding-left: 20px;
+        list-style: none;
+      }
+
+      .recommendations-list li {
+        padding: 5px 0;
+        position: relative;
+        padding-left: 20px;
+      }
+
+      .recommendations-list li:before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: #4caf50;
+        font-weight: bold;
+      }
+
+      .report-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 15px;
+        padding-top: 10px;
+        border-top: 1px solid #ddd;
+        font-size: 0.85rem;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .report-footer {
+          border-top-color: #444;
+        }
+      }
+
+      .damage-panel-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        margin-top: 15px;
+        overflow: hidden;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .damage-panel-container {
+          background: #1e1e1e;
+        }
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 15px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #ddd;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .panel-header {
+          background: #2a2a2a;
+          border-bottom-color: #444;
+        }
+      }
+
+      .panel-header h5 {
+        margin: 0;
+        font-size: 1.1rem;
+      }
+    `;
+    document.head.appendChild(styleElement);
+  }
+}
+
+/**
+ * Export damage report as CSV
+ */
+function exportDamageReport() {
+  const damagedFarms = riceFarms.filter(farm => (farm.currentDamage || 0) > 0);
+  
+  // Create CSV content
+  let csv = 'Farm ID,Latitude,Longitude,Crop Stage,Soil Type,Area (ha),Current Damage %,Economic Loss (₱),Last Impact Time\n';
+  
+  damagedFarms.forEach(farm => {
+    csv += `"${farm.id}",${farm.lat},${farm.lng},"${farm.cropStage}","${farm.soilType}",${farm.area},${(farm.currentDamage || 0).toFixed(1)},${farm.economicLoss || 0},"${farm.lastImpactTime || ''}"\n`;
+  });
+  
+  // Create and trigger download
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `typhoon-damage-report-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  window.URL.revokeObjectURL(url);
+  document.body.removeChild(a);
+  
+  showNotification('Damage report exported successfully!', 'success');
 }
 
 function updatePreparednessAssessment(avgDamage: number, damagedFarms: number, totalFarms: number) {
@@ -1143,7 +1769,7 @@ function showFarmDetails(farmId: string) {
     historyHtml += '<p>No damage recorded yet.</p>';
   } else {
     historyHtml += '<div class="damage-history">';
-    history.forEach((event, index) => {
+    history.forEach((event: DamageEvent, index: number) => {
       const date = new Date(event.timestamp).toLocaleString();
       historyHtml += `
         <div class="history-item">
@@ -1401,7 +2027,7 @@ function loadSavedSimulation(simulationId: string) {
 (window as any).loadSavedSimulation = loadSavedSimulation;
 
 // Initialize everything when DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
+function initializeSimulator() {
   initializeMap();
   loadPresetTyphoonData();
   initializeControls();
@@ -1411,4 +2037,12 @@ document.addEventListener('DOMContentLoaded', () => {
   
   // Don't auto-load any typhoon - let user select
   console.log('Typhoon simulator initialized. Select a typhoon to begin.');
-});
+}
+
+// Handle both DOMContentLoaded and already-loaded cases
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeSimulator);
+} else {
+  // DOM is already loaded, run immediately
+  initializeSimulator();
+}

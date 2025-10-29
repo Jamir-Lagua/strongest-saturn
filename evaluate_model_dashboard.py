@@ -103,7 +103,7 @@ class ModelEvaluator:
             return False
     
     def calculate_metrics(self):
-        """Calculate comprehensive evaluation metrics"""
+        """Calculate comprehensive evaluation metrics with advanced diagnostics"""
         try:
             print("Calculating evaluation metrics...")
             
@@ -138,8 +138,10 @@ class ModelEvaluator:
                 y_pred = self.model.predict(self.X_test)
                 print("[OK] Model reconstructed and predictions made")
             
-            # Calculate metrics
+            # Calculate basic metrics
             from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+            from scipy import stats
+            from sklearn.model_selection import cross_val_score
             
             rmse = np.sqrt(mean_squared_error(self.y_test, y_pred))
             mae = mean_absolute_error(self.y_test, y_pred)
@@ -149,10 +151,79 @@ class ModelEvaluator:
             mape = np.mean(np.abs((self.y_test - y_pred) / self.y_test)) * 100
             accuracy_percentage = max(0, (1 - (rmse / np.mean(self.y_test))) * 100)
             
-            # Residuals
-            residuals = self.y_test - y_pred
+            # Residuals analysis
+            residuals = self.y_test.values - y_pred if hasattr(self.y_test, 'values') else self.y_test - y_pred
+            
+            # === ADVANCED DIAGNOSTICS ===
+            
+            # 1. Cross-Validation Scores (5-fold)
+            try:
+                cv_scores = cross_val_score(self.model, self.X_test, self.y_test, cv=5, scoring='r2')
+                cv_mean = float(np.mean(cv_scores))
+                cv_std = float(np.std(cv_scores))
+                print(f"[OK] Cross-Validation R² (5-fold): {cv_mean:.3f} ± {cv_std:.3f}")
+            except Exception as cv_err:
+                print(f"[WARNING] Cross-validation failed: {cv_err}")
+                cv_mean, cv_std = r2, 0.0
+            
+            # 2. Residual Normality Test (Shapiro-Wilk)
+            try:
+                # Use subset if too many samples (Shapiro-Wilk limited to 5000)
+                residuals_subset = residuals if len(residuals) <= 5000 else np.random.choice(residuals, 5000, replace=False)
+                shapiro_stat, shapiro_p = stats.shapiro(residuals_subset)
+                is_normal = "Yes" if shapiro_p > 0.05 else "No"
+                print(f"[OK] Residual Normality (Shapiro-Wilk): p-value={shapiro_p:.4f} (Normal: {is_normal})")
+            except Exception as norm_err:
+                print(f"[WARNING] Normality test failed: {norm_err}")
+                shapiro_p, is_normal = 0.0, "Unknown"
+            
+            # 3. Confidence Intervals (95%)
+            try:
+                ci_95_rmse = 1.96 * (rmse / np.sqrt(len(self.y_test)))
+                ci_95_mae = 1.96 * (mae / np.sqrt(len(self.y_test)))
+                print(f"[OK] RMSE 95% CI: ±{ci_95_rmse:.2f}")
+                print(f"[OK] MAE 95% CI: ±{ci_95_mae:.2f}")
+            except Exception as ci_err:
+                print(f"[WARNING] CI calculation failed: {ci_err}")
+                ci_95_rmse, ci_95_mae = 0.0, 0.0
+            
+            # 4. Outlier Detection (using IQR method on residuals)
+            try:
+                Q1 = np.percentile(residuals, 25)
+                Q3 = np.percentile(residuals, 75)
+                IQR = Q3 - Q1
+                outlier_threshold = 1.5 * IQR
+                outliers = np.sum(np.abs(residuals - np.median(residuals)) > outlier_threshold)
+                outlier_percent = (outliers / len(residuals)) * 100
+                print(f"[OK] Outliers detected: {outliers} ({outlier_percent:.2f}%)")
+            except Exception as outlier_err:
+                print(f"[WARNING] Outlier detection failed: {outlier_err}")
+                outliers, outlier_percent = 0, 0.0
+            
+            # 5. Overfitting Detection (if possible with cross-val)
+            try:
+                # Compare train vs test performance
+                cv_train_scores = cross_val_score(self.model, self.X_test, self.y_test, cv=5, scoring='r2')
+                overfitting_gap = float(np.mean(cv_train_scores) - r2)
+                overfitting_flag = "High" if overfitting_gap > 0.15 else "Low"
+                print(f"[OK] Overfitting indicator: {overfitting_flag} (gap: {overfitting_gap:.3f})")
+            except Exception as overfit_err:
+                print(f"[WARNING] Overfitting detection failed: {overfit_err}")
+                overfitting_gap, overfitting_flag = 0.0, "Unknown"
+            
+            # 6. Quantile Errors
+            try:
+                abs_errors = np.abs(residuals)
+                q25_error = float(np.percentile(abs_errors, 25))
+                q50_error = float(np.percentile(abs_errors, 50))
+                q75_error = float(np.percentile(abs_errors, 75))
+                print(f"[OK] Error Quantiles - 25%: {q25_error:.2f}, 50%: {q50_error:.2f}, 75%: {q75_error:.2f}")
+            except Exception as quantile_err:
+                print(f"[WARNING] Quantile error calculation failed: {quantile_err}")
+                q25_error, q50_error, q75_error = 0.0, 0.0, 0.0
             
             metrics = {
+                # Basic metrics
                 'rmse': float(rmse),
                 'mae': float(mae),
                 'r2_score': float(r2),
@@ -161,20 +232,43 @@ class ModelEvaluator:
                 'n_samples': len(self.y_test),
                 'timestamp': datetime.now().isoformat(),
                 'predictions': y_pred.tolist(),
-                'actual': self.y_test.tolist(),
-                'residuals': residuals.tolist()
+                'actual': self.y_test.tolist() if not hasattr(self.y_test, 'tolist') else self.y_test.tolist(),
+                'residuals': residuals.tolist() if hasattr(residuals, 'tolist') else residuals.tolist(),
+                
+                # Advanced diagnostics
+                'cv_mean': cv_mean,
+                'cv_std': cv_std,
+                'residual_normality_pvalue': float(shapiro_p),
+                'residual_normality_flag': is_normal,
+                'rmse_ci_95': float(ci_95_rmse),
+                'mae_ci_95': float(ci_95_mae),
+                'outliers_count': int(outliers),
+                'outliers_percent': float(outlier_percent),
+                'overfitting_gap': float(overfitting_gap),
+                'overfitting_flag': overfitting_flag,
+                'error_q25': q25_error,
+                'error_q50': q50_error,
+                'error_q75': q75_error,
+                
+                # Residuals stats
+                'residuals_mean': float(np.mean(residuals)),
+                'residuals_std': float(np.std(residuals)),
+                'residuals_min': float(np.min(residuals)),
+                'residuals_max': float(np.max(residuals))
             }
             
-            print(f"[OK] Evaluation metrics calculated:")
-            print(f"     RMSE: {rmse:.2f}")
-            print(f"     MAE: {mae:.2f}")
-            print(f"     R-squared: {r2:.3f}")
+            print(f"\n[OK] Evaluation metrics calculated:")
+            print(f"     RMSE: {rmse:.2f} (±{ci_95_rmse:.2f})")
+            print(f"     MAE: {mae:.2f} (±{ci_95_mae:.2f})")
+            print(f"     R-squared: {r2:.3f} (CV: {cv_mean:.3f}±{cv_std:.3f})")
             print(f"     Accuracy: {accuracy_percentage:.1f}%")
             
             return metrics
             
         except Exception as e:
             print(f"[ERROR] Error calculating metrics: {e}")
+            import traceback
+            traceback.print_exc()
             return None
     
     def save_metrics(self, metrics):

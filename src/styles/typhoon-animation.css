@@ -186,6 +186,7 @@
 /* Control Panel Enhancements */
 .simulation-controls {
   background: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(0, 0, 0, 0.1);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
@@ -245,6 +246,7 @@
 /* Legend Enhancements */
 .typhoon-legend {
   background: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 8px;
@@ -310,6 +312,208 @@
   }
 }
 
+/* Wind Vector Animation */
+.wind-vector-container {
+  position: relative;
+  z-index: 100;
+  pointer-events: none;
+}
+
+/* Wind Barb - Basic Structure */
+.wind-barb {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
+  transition: opacity 0.3s ease;
+}
+
+/* Wind Barb Animation - Pulsing Intensity */
+@keyframes wind-pulse {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.6;
+    transform: scale(0.95);
+  }
+}
+
+.wind-barb.active {
+  animation: wind-pulse 1.5s ease-in-out infinite;
+}
+
+/* Wind Speed Gradient Colors */
+.wind-barb.speed-low {
+  filter: drop-shadow(0 1px 2px rgba(76, 175, 80, 0.4)); /* Green */
+}
+
+.wind-barb.speed-moderate {
+  filter: drop-shadow(0 1px 2px rgba(255, 193, 7, 0.4)); /* Amber */
+}
+
+.wind-barb.speed-high {
+  filter: drop-shadow(0 1px 2px rgba(255, 152, 0, 0.4)); /* Orange */
+}
+
+.wind-barb.speed-extreme {
+  animation: wind-pulse 1s ease-in-out infinite;
+  filter: drop-shadow(0 2px 4px rgba(244, 67, 54, 0.6)); /* Red with glow */
+}
+
+/* Wind Vector Field Animation */
+@keyframes wind-flow {
+  0% {
+    opacity: 0.3;
+    transform: translateX(-20px) translateY(-20px);
+  }
+  50% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0.3;
+    transform: translateX(20px) translateY(20px);
+  }
+}
+
+.wind-field-active .wind-barb {
+  animation: wind-flow 3s linear infinite;
+}
+
+/* Wind Direction Indicator */
+.wind-direction-line {
+  position: absolute;
+  background: linear-gradient(90deg, 
+    rgba(76, 175, 80, 0.3) 0%,
+    rgba(255, 193, 7, 0.5) 50%,
+    rgba(255, 152, 0, 0.3) 100%);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 99;
+}
+
+/* Wind Zone Indicators */
+.wind-zone-marker {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: auto;
+  transition: all 0.3s ease;
+}
+
+.wind-zone-marker.zone-calm {
+  background: rgba(76, 175, 80, 0.15); /* Calm - Green */
+  border: 2px solid rgba(76, 175, 80, 0.4);
+}
+
+.wind-zone-marker.zone-moderate {
+  background: rgba(255, 193, 7, 0.15); /* Moderate - Amber */
+  border: 2px solid rgba(255, 193, 7, 0.5);
+  animation: pulse-moderate 2s ease-in-out infinite;
+}
+
+.wind-zone-marker.zone-strong {
+  background: rgba(255, 152, 0, 0.15); /* Strong - Orange */
+  border: 2px solid rgba(255, 152, 0, 0.6);
+  animation: pulse-strong 1.5s ease-in-out infinite;
+}
+
+.wind-zone-marker.zone-extreme {
+  background: rgba(244, 67, 54, 0.2); /* Extreme - Red */
+  border: 2px solid rgba(244, 67, 54, 0.8);
+  animation: pulse-extreme 1s ease-in-out infinite;
+}
+
+/* Pulse Animations for Wind Zones */
+@keyframes pulse-moderate {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 10px 5px rgba(255, 193, 7, 0.2);
+  }
+}
+
+@keyframes pulse-strong {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 152, 0, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 15px 7px rgba(255, 152, 0, 0.25);
+  }
+}
+
+@keyframes pulse-extreme {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 20px 10px rgba(244, 67, 54, 0.3);
+  }
+}
+
+/* Satellite Mode Wind Enhancements */
+.satellite-mode .wind-barb {
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));
+}
+
+.satellite-mode .wind-zone-marker {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Wind Streaks (for wind flow visualization) */
+@keyframes wind-streak-flow {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+.wind-streak {
+  stroke-dasharray: 100;
+  animation: wind-streak-flow 2s linear infinite;
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .wind-vector-container {
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.1));
+  }
+  
+  .wind-zone-marker {
+    border-width: 2px;
+  }
+  
+  .wind-zone-marker.zone-moderate {
+    background: rgba(255, 193, 7, 0.2);
+  }
+  
+  .wind-zone-marker.zone-strong {
+    background: rgba(255, 152, 0, 0.2);
+  }
+  
+  .wind-zone-marker.zone-extreme {
+    background: rgba(244, 67, 54, 0.3);
+  }
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .typhoon-eye-container {
@@ -341,3 +545,4 @@
     border-radius: 8px 8px 0 0;
   }
 }
+

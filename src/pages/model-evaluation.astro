@@ -2,257 +2,501 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import '../styles/model-evaluation.css';
 ---
+
+<style>
+  /* Hero Section */
+  .evaluation-hero {
+    background: linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%);
+    color: #ffffff;
+    padding: 3rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Metric Cards */
+  .metric-card {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.25rem;
+    transition: all 0.3s ease;
+  }
+
+  .metric-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+    border-color: #cbd5e1;
+  }
+
+  .metric-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    color: #475569;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .metric-header i {
+    color: #0ea5e9;
+  }
+
+  .metric-value {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0.5rem 0;
+  }
+
+  .metric-unit {
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+
+  /* Content Cards */
+  .content-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+  }
+
+  .card-header {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-bottom: 1px solid #e2e8f0;
+    padding: 1.25rem;
+  }
+
+  .card-header h5 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1e293b;
+  }
+
+  .card-header i {
+    color: #0ea5e9;
+    margin-right: 0.5rem;
+  }
+
+  .card-body {
+    padding: 1.5rem;
+  }
+
+  /* Chart Container */
+  .chart-container {
+    position: relative;
+    height: 300px;
+  }
+
+  /* Diagnostics Grid */
+  .diagnostic-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .diagnostic-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.875rem;
+    text-align: center;
+  }
+
+  .diagnostic-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+
+  .diagnostic-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  .diagnostic-value.text-warning {
+    color: #ea580c;
+  }
+
+  .diagnostic-value.text-success {
+    color: #059669;
+  }
+
+  /* Info Table */
+  .info-table {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.875rem;
+    background: #f8fafc;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .info-key {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+  }
+
+  .info-val {
+    font-size: 0.975rem;
+    font-weight: 600;
+    color: #1e293b;
+  }
+
+  /* Accuracy Display */
+  .accuracy-circle {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    margin: 0 auto;
+  }
+
+  .breakdown-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .breakdown-stat {
+    text-align: left;
+  }
+
+  .stat-bar {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+
+  .stat-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  /* Residuals Table */
+  .residuals-table {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .residual-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: #f8fafc;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    font-size: 0.875rem;
+  }
+
+  .residual-row span:first-child {
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+  }
+
+  .residual-row .value {
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  .button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .metric-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-color: #334155;
+    }
+
+    .metric-header {
+      color: #cbd5e1;
+    }
+
+    .metric-value {
+      color: #e2e8f0;
+    }
+
+    .metric-unit {
+      color: #64748b;
+    }
+
+    .content-card {
+      background: #1e293b;
+      border-color: #334155;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-bottom-color: #334155;
+    }
+
+    .card-header h5 {
+      color: #e2e8f0;
+    }
+
+    .diagnostic-item {
+      background: #0f172a;
+      border-color: #334155;
+    }
+
+    .diagnostic-label {
+      color: #94a3b8;
+    }
+
+    .diagnostic-value {
+      color: #e2e8f0;
+    }
+
+    .diagnostic-value.text-warning {
+      color: #fb923c;
+    }
+
+    .diagnostic-value.text-success {
+      color: #10b981;
+    }
+
+    .info-row {
+      background: #0f172a;
+      border-color: #334155;
+    }
+
+    .info-key {
+      color: #94a3b8;
+    }
+
+    .info-val {
+      color: #e2e8f0;
+    }
+
+    .stat-bar {
+      background: #334155;
+    }
+
+    .stat-label {
+      color: #cbd5e1;
+    }
+
+    .residual-row {
+      background: #0f172a;
+      border-color: #334155;
+    }
+
+    .residual-row span:first-child {
+      color: #94a3b8;
+    }
+
+    .residual-row .value {
+      color: #e2e8f0;
+    }
+
+    .accuracy-circle {
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+    }
+  }
+
+  @media (max-width: 992px) {
+    .diagnostic-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .card-header h5 {
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .diagnostic-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .accuracy-circle {
+      width: 100px;
+      height: 100px;
+      font-size: 2rem;
+    }
+
+    .metric-value {
+      font-size: 1.5rem;
+    }
+  }
+</style>
 
 <BaseLayout title="PALAYAN - Model Accuracy & Performance">
   <Header />
   
   <!-- Hero Section -->
-  <section class="evaluation-hero py-5">
+  <section class="evaluation-hero py-5 mb-4">
     <div class="container">
       <div class="row align-items-center">
-        <div class="col-lg-8">
-          <h1 class="display-5 fw-bold text-white mb-3">
+        <div class="col-lg-12">
+          <h1 class="display-4 fw-bold text-white mb-2">
             <i class="fas fa-chart-line text-success me-3"></i>
             Model Performance Dashboard
           </h1>
-          <p class="lead text-white-50 mb-4">
-            Monitor and analyze the accuracy of your Random Forest model with comprehensive metrics, visualizations, and performance trends.
+          <p class="lead text-white-50 mb-0">
+            Random Forest Rice Yield Prediction Model
           </p>
-          <div class="d-flex flex-wrap gap-2">
-            <span class="badge bg-success text-white px-3 py-2 rounded-pill">
-              <i class="fas fa-target me-1"></i>RMSE Analysis
-            </span>
-            <span class="badge bg-info text-white px-3 py-2 rounded-pill">
-              <i class="fas fa-chart-bar me-1"></i>R² Score
-            </span>
-            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
-              <i class="fas fa-history me-1"></i>Performance History
-            </span>
-          </div>
-        </div>
-        <div class="col-lg-4 text-center">
-          <div class="accuracy-stats">
-            <div class="stat-card">
-              <div class="stat-number" id="current-accuracy">--</div>
-              <div class="stat-label">Current Accuracy</div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <div class="container py-5">
-    <!-- Quick Metrics Overview -->
-    <div class="row mb-5">
-      <div class="col-12">
-        <div class="metrics-dashboard">
-          <div class="row g-4">
-            <div class="col-md-3">
-              <div class="metric-card">
-                <div class="metric-icon bg-primary">
-                  <i class="fas fa-bullseye"></i>
-                </div>
-                <div class="metric-content">
-                  <div class="metric-value" id="rmse-value">--</div>
-                  <div class="metric-title">RMSE</div>
-                  <div class="metric-subtitle">Root Mean Square Error</div>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="metric-card">
-                <div class="metric-icon bg-success">
-                  <i class="fas fa-percentage"></i>
-                </div>
-                <div class="metric-content">
-                  <div class="metric-value" id="r2-value">--</div>
-                  <div class="metric-title">R² Score</div>
-                  <div class="metric-subtitle">Coefficient of Determination</div>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="metric-card">
-                <div class="metric-icon bg-warning">
-                  <i class="fas fa-calculator"></i>
-                </div>
-                <div class="metric-content">
-                  <div class="metric-value" id="mae-value">--</div>
-                  <div class="metric-title">MAE</div>
-                  <div class="metric-subtitle">Mean Absolute Error</div>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <div class="metric-card">
-                <div class="metric-icon bg-info">
-                  <i class="fas fa-clock"></i>
-                </div>
-                <div class="metric-content">
-                  <div class="metric-value" id="last-updated">--</div>
-                  <div class="metric-title">Last Updated</div>
-                  <div class="metric-subtitle">Model Evaluation</div>
-                </div>
-              </div>
-            </div>
+  <div class="container-fluid px-4 py-4">
+    <!-- Key Metrics Cards -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-4">
+      <div class="col">
+        <div class="metric-card">
+          <div class="metric-header">
+            <i class="fas fa-bullseye"></i>
+            <span class="metric-label">RMSE</span>
           </div>
+          <div class="metric-value" id="rmse-value">--</div>
+          <div class="metric-unit">Lower is Better</div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="metric-card">
+          <div class="metric-header">
+            <i class="fas fa-percentage"></i>
+            <span class="metric-label">R² Score</span>
+          </div>
+          <div class="metric-value" id="r2-value">--</div>
+          <div class="metric-unit">Accuracy %</div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="metric-card">
+          <div class="metric-header">
+            <i class="fas fa-calculator"></i>
+            <span class="metric-label">MAE</span>
+          </div>
+          <div class="metric-value" id="mae-value">--</div>
+          <div class="metric-unit">Mean Error</div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="metric-card">
+          <div class="metric-header">
+            <i class="fas fa-clock"></i>
+            <span class="metric-label">Last Updated</span>
+          </div>
+          <div class="metric-value" id="last-updated" style="font-size: 0.9rem;">--</div>
+          <div class="metric-unit">Evaluation Time</div>
         </div>
       </div>
     </div>
 
-    <div class="row g-4">
-      <!-- Performance Charts -->
+    <!-- Main Content Row -->
+    <div class="row g-4 mb-4">
+      <!-- Chart Section (Left) -->
       <div class="col-lg-8">
-        <div class="modern-card h-100">
+        <div class="content-card">
           <div class="card-header">
-            <div class="d-flex justify-content-between align-items-center">
-              <div class="d-flex align-items-center">
-                <div class="header-icon bg-primary">
-                  <i class="fas fa-chart-area"></i>
-                </div>
-                <div>
-                  <h5 class="mb-0">Performance Trends</h5>
-                  <small class="text-muted">Model accuracy over time</small>
-                </div>
-              </div>
-              <div class="chart-controls">
-                <button class="btn btn-outline-primary btn-sm me-2" id="refresh-charts">
-                  <i class="fas fa-sync-alt me-1"></i>Refresh
-                </button>
-                <div class="btn-group" role="group">
-                  <button type="button" class="btn btn-outline-secondary btn-sm active" data-period="7d">7D</button>
-                  <button type="button" class="btn btn-outline-secondary btn-sm" data-period="30d">30D</button>
-                  <button type="button" class="btn btn-outline-secondary btn-sm" data-period="all">All</button>
-                </div>
-              </div>
-            </div>
+            <h5><i class="fas fa-chart-area me-2"></i>Performance Trends</h5>
           </div>
           <div class="card-body">
-            <!-- Chart Container -->
             <div class="chart-container">
-              <canvas id="performance-chart" width="800" height="400"></canvas>
-            </div>
-            
-            <!-- Chart Legend -->
-            <div class="chart-legend mt-3">
-              <div class="legend-items d-flex justify-content-center gap-4">
-                <div class="legend-item">
-                  <div class="legend-color bg-primary"></div>
-                  <span>RMSE</span>
-                </div>
-                <div class="legend-item">
-                  <div class="legend-color bg-success"></div>
-                  <span>R² Score</span>
-                </div>
-                <div class="legend-item">
-                  <div class="legend-color bg-warning"></div>
-                  <span>MAE</span>
-                </div>
-              </div>
+              <canvas id="performance-chart"></canvas>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Current Model Info -->
+      <!-- Diagnostics Section (Right) -->
       <div class="col-lg-4">
-        <div class="row g-4">
-          <!-- Model Status -->
-          <div class="col-12">
-            <div class="modern-card">
-              <div class="card-header">
-                <h5 class="mb-0">
-                  <i class="fas fa-robot me-2"></i>Current Model
-                </h5>
-              </div>
-              <div class="card-body">
-                <div class="model-info">
-                  <div class="info-item mb-3">
-                    <div class="info-label">Model Type</div>
-                    <div class="info-value" id="model-type">Random Forest</div>
-                  </div>
-                  <div class="info-item mb-3">
-                    <div class="info-label">Training Date</div>
-                    <div class="info-value" id="training-date">--</div>
-                  </div>
-                  <div class="info-item mb-3">
-                    <div class="info-label">Features Used</div>
-                    <div class="info-value" id="feature-count">--</div>
-                  </div>
-                  <div class="info-item mb-3">
-                    <div class="info-label">Training Samples</div>
-                    <div class="info-value" id="training-samples">--</div>
-                  </div>
-                  <div class="info-item">
-                    <div class="info-label">Model Status</div>
-                    <div class="info-value">
-                      <span class="badge bg-success" id="model-status">Active</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <hr class="my-4">
-                
-                <div class="d-grid gap-2">
-                  <button class="btn btn-primary" id="run-evaluation">
-                    <i class="fas fa-play me-2"></i>Run New Evaluation
-                  </button>
-                  <button class="btn btn-success" id="refresh-dashboard">
-                    <i class="fas fa-sync-alt me-2"></i>Refresh Dashboard
-                  </button>
-                  <button class="btn btn-outline-secondary" id="download-report">
-                    <i class="fas fa-download me-2"></i>Download Report
-                  </button>
-                </div>
-              </div>
-            </div>
+        <div class="content-card">
+          <div class="card-header">
+            <h5><i class="fas fa-flask-vial me-2"></i>Diagnostics</h5>
           </div>
-
-          <!-- Prediction vs Actual -->
-          <div class="col-12">
-            <div class="modern-card">
-              <div class="card-header">
-                <h5 class="mb-0">
-                  <i class="fas fa-crosshairs me-2"></i>Prediction Accuracy
-                </h5>
+          <div class="card-body">
+            <div class="diagnostic-grid">
+              <div class="diagnostic-item">
+                <div class="diagnostic-label">CV R²</div>
+                <div class="diagnostic-value" id="cv-score">--</div>
+                <small id="cv-score-detail">--</small>
               </div>
-              <div class="card-body">
-                <div class="accuracy-gauge mb-4">
-                  <div class="gauge-container">
-                    <canvas id="accuracy-gauge" width="200" height="200"></canvas>
-                    <div class="gauge-label">
-                      <div class="gauge-value" id="gauge-accuracy">--</div>
-                      <div class="gauge-text">Accuracy</div>
-                    </div>
-                  </div>
-                </div>
-                
-                <div class="accuracy-breakdown">
-                  <div class="breakdown-item">
-                    <div class="breakdown-label">Excellent Predictions</div>
-                    <div class="breakdown-bar">
-                      <div class="breakdown-fill bg-success" id="excellent-bar" style="width: 0%"></div>
-                    </div>
-                    <div class="breakdown-value" id="excellent-percent">0%</div>
-                  </div>
-                  <div class="breakdown-item">
-                    <div class="breakdown-label">Good Predictions</div>
-                    <div class="breakdown-bar">
-                      <div class="breakdown-fill bg-warning" id="good-bar" style="width: 0%"></div>
-                    </div>
-                    <div class="breakdown-value" id="good-percent">0%</div>
-                  </div>
-                  <div class="breakdown-item">
-                    <div class="breakdown-label">Poor Predictions</div>
-                    <div class="breakdown-bar">
-                      <div class="breakdown-fill bg-danger" id="poor-bar" style="width: 0%"></div>
-                    </div>
-                    <div class="breakdown-value" id="poor-percent">0%</div>
-                  </div>
-                </div>
+              <div class="diagnostic-item">
+                <div class="diagnostic-label">Normality</div>
+                <div class="diagnostic-value" id="normality-test">--</div>
+                <small id="normality-pvalue">--</small>
+              </div>
+              <div class="diagnostic-item">
+                <div class="diagnostic-label">RMSE CI (95%)</div>
+                <div class="diagnostic-value" id="ci-rmse">--</div>
+                <small>Confidence Interval</small>
+              </div>
+              <div class="diagnostic-item">
+                <div class="diagnostic-label">MAE CI (95%)</div>
+                <div class="diagnostic-value" id="ci-mae">--</div>
+                <small>Confidence Interval</small>
+              </div>
+              <div class="diagnostic-item">
+                <div class="diagnostic-label">Outliers</div>
+                <div class="diagnostic-value" id="outliers-count">--</div>
+                <small id="outliers-percent">--</small>
+              </div>
+              <div class="diagnostic-item">
+                <div class="diagnostic-label">Overfitting</div>
+                <div class="diagnostic-value" id="overfitting-status">--</div>
+                <small id="overfitting-gap">--</small>
+              </div>
+              <div class="diagnostic-item">
+                <div class="diagnostic-label">Q1 Error</div>
+                <div class="diagnostic-value" id="error-q25">--</div>
+                <small>First Quartile</small>
+              </div>
+              <div class="diagnostic-item">
+                <div class="diagnostic-label">Q2 Error</div>
+                <div class="diagnostic-value" id="error-q50">--</div>
+                <small>Median</small>
+              </div>
+              <div class="diagnostic-item">
+                <div class="diagnostic-label">Q3 Error</div>
+                <div class="diagnostic-value" id="error-q75">--</div>
+                <small>Third Quartile</small>
               </div>
             </div>
           </div>
@@ -260,106 +504,103 @@ import '../styles/model-evaluation.css';
       </div>
     </div>
 
-    <!-- Detailed Analysis -->
-    <div class="row mt-5">
-      <div class="col-12">
-        <div class="modern-card">
+    <!-- Bottom Row: Model Info & Accuracy Gauge -->
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="content-card">
           <div class="card-header">
-            <div class="d-flex justify-content-between align-items-center">
-              <h5 class="mb-0">
-                <i class="fas fa-microscope me-2"></i>Detailed Analysis
-              </h5>
-              <div class="analysis-tabs">
-                <nav>
-                  <div class="nav nav-tabs" id="nav-tab" role="tablist">
-                    <button class="nav-link active" id="nav-residuals-tab" data-bs-toggle="tab" data-bs-target="#nav-residuals" type="button" role="tab">
-                      Residuals Plot
-                    </button>
-                    <button class="nav-link" id="nav-features-tab" data-bs-toggle="tab" data-bs-target="#nav-features" type="button" role="tab">
-                      Feature Importance
-                    </button>
-                    <button class="nav-link" id="nav-history-tab" data-bs-toggle="tab" data-bs-target="#nav-history" type="button" role="tab">
-                      Evaluation History
-                    </button>
-                  </div>
-                </nav>
+            <h5><i class="fas fa-robot me-2"></i>Model Info</h5>
+          </div>
+          <div class="card-body">
+            <div class="info-table">
+              <div class="info-row">
+                <span class="info-key">Type</span>
+                <span class="info-val" id="model-type">Random Forest</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">Training Date</span>
+                <span class="info-val" id="training-date">--</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">Features</span>
+                <span class="info-val" id="feature-count">--</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">Samples</span>
+                <span class="info-val" id="training-samples">--</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">Status</span>
+                <span class="info-val"><span class="badge bg-success" id="model-status">Active</span></span>
+              </div>
+            </div>
+            <div class="button-group mt-3">
+              <button class="btn btn-sm btn-primary w-100 mb-2" id="run-evaluation">
+                <i class="fas fa-play me-1"></i>Run Eval
+              </button>
+              <button class="btn btn-sm btn-outline-secondary w-100" id="download-report">
+                <i class="fas fa-download me-1"></i>Download
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="content-card">
+          <div class="card-header">
+            <h5><i class="fas fa-chart-pie me-2"></i>Accuracy</h5>
+          </div>
+          <div class="card-body text-center">
+            <div class="accuracy-display mb-3">
+              <div class="accuracy-circle" id="accuracy-circle">--</div>
+            </div>
+            <div class="breakdown-stats">
+              <div class="breakdown-stat">
+                <div class="stat-bar">
+                  <div class="stat-fill bg-success" id="excellent-bar" style="width: 0%"></div>
+                </div>
+                <div class="stat-label">Excellent: <span id="excellent-percent">0%</span></div>
+              </div>
+              <div class="breakdown-stat">
+                <div class="stat-bar">
+                  <div class="stat-fill bg-warning" id="good-bar" style="width: 0%"></div>
+                </div>
+                <div class="stat-label">Good: <span id="good-percent">0%</span></div>
+              </div>
+              <div class="breakdown-stat">
+                <div class="stat-bar">
+                  <div class="stat-fill bg-danger" id="poor-bar" style="width: 0%"></div>
+                </div>
+                <div class="stat-label">Poor: <span id="poor-percent">0%</span></div>
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="content-card">
+          <div class="card-header">
+            <h5><i class="fas fa-wave-square me-2"></i>Residuals</h5>
+          </div>
           <div class="card-body">
-            <div class="tab-content" id="nav-tabContent">
-              <!-- Residuals Plot -->
-              <div class="tab-pane fade show active" id="nav-residuals" role="tabpanel">
-                <div class="residuals-container">
-                  <div class="row">
-                    <div class="col-lg-8">
-                      <canvas id="residuals-chart" width="600" height="400"></canvas>
-                    </div>
-                    <div class="col-lg-4">
-                      <div class="residuals-stats">
-                        <h6>Residuals Analysis</h6>
-                        <div class="stat-row">
-                          <span>Mean Residual:</span>
-                          <span id="mean-residual">--</span>
-                        </div>
-                        <div class="stat-row">
-                          <span>Std Deviation:</span>
-                          <span id="std-residual">--</span>
-                        </div>
-                        <div class="stat-row">
-                          <span>Max Error:</span>
-                          <span id="max-error">--</span>
-                        </div>
-                        <div class="stat-row">
-                          <span>Min Error:</span>
-                          <span id="min-error">--</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+            <div class="residuals-table">
+              <div class="residual-row">
+                <span>Mean</span>
+                <span class="value" id="residuals-mean">--</span>
               </div>
-
-              <!-- Feature Importance -->
-              <div class="tab-pane fade" id="nav-features" role="tabpanel">
-                <div class="features-container">
-                  <div class="row">
-                    <div class="col-lg-8">
-                      <canvas id="features-chart" width="600" height="400"></canvas>
-                    </div>
-                    <div class="col-lg-4">
-                      <div class="features-list">
-                        <h6>Top Features</h6>
-                        <div id="feature-rankings">
-                          <!-- Will be populated by JavaScript -->
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <div class="residual-row">
+                <span>Std Dev</span>
+                <span class="value" id="residuals-std">--</span>
               </div>
-
-              <!-- Evaluation History -->
-              <div class="tab-pane fade" id="nav-history" role="tabpanel">
-                <div class="history-container">
-                  <div class="table-responsive">
-                    <table class="table table-hover">
-                      <thead>
-                        <tr>
-                          <th>Date</th>
-                          <th>RMSE</th>
-                          <th>R² Score</th>
-                          <th>MAE</th>
-                          <th>Training Time</th>
-                          <th>Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody id="history-table">
-                        <!-- Will be populated by JavaScript -->
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+              <div class="residual-row">
+                <span>Min</span>
+                <span class="value" id="residuals-min">--</span>
+              </div>
+              <div class="residual-row">
+                <span>Max</span>
+                <span class="value" id="residuals-max">--</span>
               </div>
             </div>
           </div>

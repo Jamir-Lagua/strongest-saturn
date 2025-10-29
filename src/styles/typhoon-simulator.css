@@ -38,7 +38,46 @@
 }
 
 #typhoon-map {
-  background-color: #f0f0f0;
+  background-color: #1a1a2e;  /* Darker fallback while satellite loads */
+}
+
+.leaflet-container {
+  background-color: #0f3460;  /* Ocean blue while tiles load */
+}
+
+/* Satellite-specific styles */
+.leaflet-control-layers {
+  background: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.dark-theme .leaflet-control-layers {
+  background: rgba(30, 41, 59, 0.95);
+  color: #e2e8f0;
+  border: 1px solid #334155;
+}
+
+.leaflet-control-layers label {
+  display: block;
+  margin: 8px;
+  font-weight: 500;
+}
+
+/* Wind vector visualization */
+.wind-barb {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
+  transition: all 0.2s ease;
+}
+
+.satellite-mode .wind-barb {
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));
+}
+
+.wind-barb:hover {
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
 }
 
 /* Ensure map card uses full available height */
