@@ -323,6 +323,14 @@ export function updateFarmlandDashboard(report: any): void {
 
   statsContainer.style.display = 'block';
 
+  // Calculate percentages for severity distribution
+  const totalAffected = report.total_farms_affected;
+  const catastrophicPct = totalAffected > 0 ? (report.by_severity.catastrophic || 0) / totalAffected * 100 : 0;
+  const heavyPct = totalAffected > 0 ? (report.by_severity.heavy || 0) / totalAffected * 100 : 0;
+  const moderatePct = totalAffected > 0 ? (report.by_severity.moderate || 0) / totalAffected * 100 : 0;
+  const lightPct = totalAffected > 0 ? (report.by_severity.light || 0) / totalAffected * 100 : 0;
+  const minimalPct = totalAffected > 0 ? (report.by_severity.minimal || 0) / totalAffected * 100 : 0;
+
   let damageHTML = `
     <div style="margin-bottom: 8px; background: #f0f9ff; padding: 8px; border-radius: 4px;">
       <div>Affected Farms: <strong style="color: #d32f2f;">${report.total_farms_affected}</strong></div>
@@ -332,13 +340,58 @@ export function updateFarmlandDashboard(report: any): void {
       </div>
     </div>
 
-    <div style="font-size: 11px; background: #fef3c7; padding: 8px; border-radius: 4px; margin-bottom: 8px;">
-      <strong style="display: block; margin-bottom: 4px;">Damage by Severity:</strong>
-      <div>Catastrophic: <strong>${report.by_severity.catastrophic || 0}</strong> 🔴</div>
-      <div>Heavy: <strong>${report.by_severity.heavy || 0}</strong> 🟠</div>
-      <div>Moderate: <strong>${report.by_severity.moderate || 0}</strong> 🟡</div>
-      <div>Light: <strong>${report.by_severity.light || 0}</strong> 🟢</div>
-      <div>Minimal: <strong>${report.by_severity.minimal || 0}</strong> 🟢</div>
+    <div style="font-size: 11px; background: #fef3c7; padding: 10px; border-radius: 4px; margin-bottom: 8px;">
+      <strong style="display: block; margin-bottom: 8px; font-size: 12px;">📊 Damage by Severity:</strong>
+      
+      <div style="margin-bottom: 6px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+          <span>🔴 Catastrophic</span>
+          <strong>${report.by_severity.catastrophic || 0} (${catastrophicPct.toFixed(0)}%)</strong>
+        </div>
+        <div style="background: #fee; border-radius: 3px; height: 6px; overflow: hidden;">
+          <div style="background: #dc2626; height: 100%; width: ${catastrophicPct}%; transition: width 0.3s ease;"></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 6px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+          <span>🟠 Heavy</span>
+          <strong>${report.by_severity.heavy || 0} (${heavyPct.toFixed(0)}%)</strong>
+        </div>
+        <div style="background: #ffedd5; border-radius: 3px; height: 6px; overflow: hidden;">
+          <div style="background: #ea580c; height: 100%; width: ${heavyPct}%; transition: width 0.3s ease;"></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 6px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+          <span>🟡 Moderate</span>
+          <strong>${report.by_severity.moderate || 0} (${moderatePct.toFixed(0)}%)</strong>
+        </div>
+        <div style="background: #fef9c3; border-radius: 3px; height: 6px; overflow: hidden;">
+          <div style="background: #eab308; height: 100%; width: ${moderatePct}%; transition: width 0.3s ease;"></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 6px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+          <span>🟢 Light</span>
+          <strong>${report.by_severity.light || 0} (${lightPct.toFixed(0)}%)</strong>
+        </div>
+        <div style="background: #dcfce7; border-radius: 3px; height: 6px; overflow: hidden;">
+          <div style="background: #22c55e; height: 100%; width: ${lightPct}%; transition: width 0.3s ease;"></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 0;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+          <span>🟢 Minimal</span>
+          <strong>${report.by_severity.minimal || 0} (${minimalPct.toFixed(0)}%)</strong>
+        </div>
+        <div style="background: #dcfce7; border-radius: 3px; height: 6px; overflow: hidden;">
+          <div style="background: #10b981; height: 100%; width: ${minimalPct}%; transition: width 0.3s ease;"></div>
+        </div>
+      </div>
     </div>
 
     <div style="font-size: 11px; background: #e0f2fe; padding: 8px; border-radius: 4px;">

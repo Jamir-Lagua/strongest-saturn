@@ -55,16 +55,22 @@ if %errorlevel% neq 0 (
     echo.
 )
 
-REM Build Astro if .astro directory is missing or empty
-if not exist ".astro\types.d.ts" (
-    echo [SETUP] Building Astro types and configuration...
-    call npm run build 2>nul || (
-        echo [SETUP] Running initial Astro setup...
-        call npx astro add astro >nul 2>&1
-    )
-    echo [OK] Astro setup completed
-    echo.
+REM Clear Astro cache to prevent old code from running
+echo [CLEAR] Clearing Astro cache for fresh build...
+if exist ".astro" (
+    rmdir /s /q ".astro" >nul 2>&1
 )
+if exist "dist" (
+    rmdir /s /q "dist" >nul 2>&1
+)
+echo [OK] Cache cleared
+
+REM Build Astro types
+echo [SETUP] Generating Astro types...
+call npm run dev -- --help >nul 2>&1
+timeout /t 2 /nobreak >nul
+echo [OK] Astro setup completed
+echo.
 
 echo Starting PALAYAN services...
 echo.
@@ -85,10 +91,15 @@ echo =====================================
 echo   PALAYAN Services Started!
 echo =====================================
 echo.
-echo [WEB] Frontend: http://localhost:4321 (or check terminal for actual port)
+echo [WEB] Frontend: http://localhost:4321
 echo [API] ML API: http://localhost:5000
 echo [TEST] API Test: http://localhost:5000/test
 echo [EVAL] Model Evaluation: http://localhost:4321/model-evaluation
+echo.
+echo NOTE: If you see OLD CODE running:
+echo   1. Use clean_start.bat instead (clears all caches)
+echo   2. Hard refresh browser: Ctrl+Shift+R or Ctrl+F5
+echo   3. Or open in Incognito/Private mode
 echo.
 echo Press any key to exit...
 pause >nul

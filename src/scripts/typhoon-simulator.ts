@@ -150,6 +150,23 @@ function initializeMap() {
   (window as any).farmlandRenderer = farmlandRendererInstance;
   
   console.log('✅ Farmland integration ready with', laguna_farmland_data.farms.length, 'farms');
+  
+  // Populate riceFarms array from laguna farmland data for damage calculations
+  laguna_farmland_data.farms.forEach(farm => {
+    riceFarms.push({
+      id: farm.farm_id,
+      lat: farm.coordinates[0],
+      lng: farm.coordinates[1],
+      area: farm.area_hectares,
+      cropStage: farm.primary_crop === 'rice' ? 'Vegetative' : 'Mature',
+      soilType: farm.soil_type,
+      currentDamage: 0,
+      economicLoss: 0,
+      damageHistory: []
+    });
+  });
+  
+  console.log(`✅ Initialized ${riceFarms.length} rice farms for damage tracking`);
   // ===== END FARMLAND INITIALIZATION =====
 
   // Add map click listener for custom path creation
@@ -376,9 +393,11 @@ function animateFrame() {
 
   updateTyphoonMarker(frameData);
   updateWindSpeedZones(frameData);
-  // calculateCropDamage(frameData);  // Disabled - using farmland integration instead
-  // updateDamageHeatmap();  // Disabled - using farmland integration instead
+  calculateCropDamage(frameData);  // Re-enabled for damage assessment
+  updateDamageHeatmap();  // Re-enabled for visual feedback
+  updateDamageStatistics();  // Update damage statistics in real-time
   updateAnimationProgress();
+  updateTimeDisplay();
 
   animationState.currentFrame++;
   
@@ -797,6 +816,9 @@ function resetAnimation() {
     farm.lastImpactTime = undefined;
   });
   
+  // Reset both assessment panels
+  resetAssessmentPanels();
+  
   updateAnimationProgress();
   updateTimeDisplay();
   updateAnimationControls();
@@ -822,6 +844,9 @@ function clearAnimation() {
     console.error('Error clearing farmland data:', error);
   }
   // ===== END FARMLAND CLEANUP =====
+  
+  // Reset assessment panels
+  resetAssessmentPanels();
   
   enableAnimationControls(false);
 }
@@ -1166,6 +1191,7 @@ function startRealTimeSimulation() {
       updateWindSpeedZones(frameData);
       calculateCropDamage(frameData);
       updateDamageHeatmap();
+      updateDamageStatistics();  // Update both damage and preparedness assessments
       updateAnimationProgress();
       updateTimeDisplay();
       
@@ -1227,22 +1253,77 @@ function updateFarmMarkerColor(farm: RiceFarm) {
 }
 
 function updateDamageStatistics() {
-  // Get farmland damage state from the farmland integration
-  const farmlandStatsContainer = document.getElementById('farmland-stats');
+  const damagedFarms = riceFarms.filter(farm => (farm.currentDamage || 0) > 0);
+  const totalFarms = riceFarms.length > 0 ? riceFarms.length : laguna_farmland_data.farms.length;
   
-  // If farmland stats container exists and is visible, it's handling the display
-  // Legacy damage stats are no longer used with the new farmland integration
+  // Calculate damage metrics
+  const totalDamage = damagedFarms.reduce((sum, farm) => sum + (farm.currentDamage || 0), 0);
+  const avgDamage = damagedFarms.length > 0 ? totalDamage / damagedFarms.length : 0;
+  const totalEconomicLoss = damagedFarms.reduce((sum, farm) => sum + (farm.economicLoss || 0), 0);
+  const totalArea = damagedFarms.reduce((sum, farm) => sum + (farm.area || 0), 0);
+  
+  // Count risk levels
+  const lowRisk = damagedFarms.filter(f => (f.currentDamage || 0) < 30).length;
+  const moderateRisk = damagedFarms.filter(f => (f.currentDamage || 0) >= 30 && (f.currentDamage || 0) < 60).length;
+  const highRisk = damagedFarms.filter(f => (f.currentDamage || 0) >= 60).length;
+  
+  const totalRiskFarms = lowRisk + moderateRisk + highRisk;
+  
+  // Update Damage Assessment UI
   const statsElement = document.getElementById('damage-stats');
-  if (statsElement) {
-    // Show placeholder or hide since farmland integration handles it
-    statsElement.innerHTML = `
-      <div class="damage-statistics">
-        <h6>Farmland Impact</h6>
-        <p style="font-size: 12px; color: #666;">
-          Damage data displayed in farmland dashboard (bottom-right corner)
-        </p>
-      </div>
-    `;
+  const summaryElement = document.getElementById('damage-summary');
+  const detailsElement = document.getElementById('damage-details');
+  
+  if (damagedFarms.length > 0) {
+    // Hide summary, show details
+    if (summaryElement) summaryElement.style.display = 'none';
+    if (detailsElement) detailsElement.classList.remove('d-none');
+    
+    // Update statistics
+    if (document.getElementById('affected-area')) {
+      document.getElementById('affected-area')!.textContent = `${totalArea.toFixed(1)} hectares`;
+    }
+    if (document.getElementById('crop-loss')) {
+      document.getElementById('crop-loss')!.textContent = `${avgDamage.toFixed(1)}%`;
+    }
+    if (document.getElementById('economic-impact')) {
+      document.getElementById('economic-impact')!.textContent = `₱${totalEconomicLoss.toLocaleString('en-PH')}`;
+    }
+    
+    // Update risk breakdown bars
+    if (totalRiskFarms > 0) {
+      const lowPercent = (lowRisk / totalRiskFarms) * 100;
+      const moderatePercent = (moderateRisk / totalRiskFarms) * 100;
+      const highPercent = (highRisk / totalRiskFarms) * 100;
+      
+      if (document.getElementById('low-risk-bar')) {
+        document.getElementById('low-risk-bar')!.style.width = `${lowPercent}%`;
+      }
+      if (document.getElementById('moderate-risk-bar')) {
+        document.getElementById('moderate-risk-bar')!.style.width = `${moderatePercent}%`;
+      }
+      if (document.getElementById('high-risk-bar')) {
+        document.getElementById('high-risk-bar')!.style.width = `${highPercent}%`;
+      }
+      
+      if (document.getElementById('low-risk-percent')) {
+        document.getElementById('low-risk-percent')!.textContent = `${lowPercent.toFixed(0)}%`;
+      }
+      if (document.getElementById('moderate-risk-percent')) {
+        document.getElementById('moderate-risk-percent')!.textContent = `${moderatePercent.toFixed(0)}%`;
+      }
+      if (document.getElementById('high-risk-percent')) {
+        document.getElementById('high-risk-percent')!.textContent = `${highPercent.toFixed(0)}%`;
+      }
+    }
+    
+    // Update Preparedness Assessment (make them work together!)
+    updatePreparednessAssessment(avgDamage, damagedFarms.length, totalFarms);
+    
+  } else {
+    // No damage yet - show summary messages
+    if (summaryElement) summaryElement.style.display = 'block';
+    if (detailsElement) detailsElement.classList.add('d-none');
   }
 }
 
@@ -1702,41 +1783,69 @@ function exportDamageReport() {
 
 function updatePreparednessAssessment(avgDamage: number, damagedFarms: number, totalFarms: number) {
   const preparednessStats = document.getElementById('preparedness-stats');
-  const preparednessummary = document.getElementById('preparedness-summary');
+  const preparednessSummary = document.getElementById('preparedness-summary');
+  const preparednessDetails = document.getElementById('preparedness-details');
   
-  if (preparednessStats && preparednessummary) {
-    // Hide summary, show stats with content
-    preparednessummary.style.display = 'none';
-    
-    // Calculate preparedness metrics based on damage assessment
-    const riskLevel = avgDamage > 70 ? 'High' : avgDamage > 40 ? 'Moderate' : 'Low';
-    const priorityActions = avgDamage > 50 ? 5 : avgDamage > 25 ? 3 : 1;
-    const timeToPrepareFarms = Math.max(0, totalFarms - damagedFarms);
-    
-    // Generate action list based on risk level
-    let actionList = '';
-    if (avgDamage > 50) {
-      actionList = '• Harvest mature crops immediately<br>• Secure equipment and livestock<br>• Reinforce drainage systems<br>• Apply emergency crop protection<br>• Coordinate with local authorities';
-    } else if (avgDamage > 25) {
-      actionList = '• Monitor weather updates closely<br>• Prepare harvesting equipment<br>• Check irrigation and drainage<br>• Stock emergency supplies';
+  if (preparednessStats && preparednessSummary) {
+    if (damagedFarms > 0 || avgDamage > 0) {
+      // Hide summary, show stats with content
+      preparednessSummary.style.display = 'none';
+      if (preparednessDetails) preparednessDetails.classList.remove('d-none');
+      
+      // Calculate preparedness metrics based on damage assessment
+      const riskLevel = avgDamage > 70 ? 'High' : avgDamage > 40 ? 'Moderate' : 'Low';
+      const priorityActions = avgDamage > 50 ? 5 : avgDamage > 25 ? 3 : 1;
+      const timeToPrepareFarms = Math.max(0, totalFarms - damagedFarms);
+      
+      // Generate action list based on risk level
+      let actionList = '';
+      if (avgDamage > 50) {
+        actionList = '• Harvest mature crops immediately<br>• Secure equipment and livestock<br>• Reinforce drainage systems<br>• Apply emergency crop protection<br>• Coordinate with local authorities';
+      } else if (avgDamage > 25) {
+        actionList = '• Monitor weather updates closely<br>• Prepare harvesting equipment<br>• Check irrigation and drainage<br>• Stock emergency supplies';
+      } else {
+        actionList = '• Continue monitoring conditions<br>• Maintain regular farm operations<br>• Keep emergency contacts ready';
+      }
+      
+      // Update preparedness details elements
+      if (document.getElementById('priority-actions')) {
+        document.getElementById('priority-actions')!.textContent = `${priorityActions}`;
+      }
+      if (document.getElementById('preparation-time')) {
+        document.getElementById('preparation-time')!.textContent = 
+          timeToPrepareFarms > 0 ? `${timeToPrepareFarms} farms still safe` : 'All farms affected';
+      }
+      if (document.getElementById('preparedness-risk')) {
+        const riskElement = document.getElementById('preparedness-risk')!;
+        riskElement.textContent = riskLevel;
+        riskElement.className = riskLevel === 'High' ? 'text-danger' : riskLevel === 'Moderate' ? 'text-warning' : 'text-success';
+      }
+      if (document.getElementById('action-list')) {
+        document.getElementById('action-list')!.innerHTML = actionList;
+      }
+      
     } else {
-      actionList = '• Continue monitoring conditions<br>• Maintain regular farm operations<br>• Keep emergency contacts ready';
+      // No damage yet - show summary message
+      preparednessSummary.style.display = 'block';
+      if (preparednessDetails) preparednessDetails.classList.add('d-none');
     }
-    
-    // Create preparedness statistics content similar to damage statistics
-    preparednessStats.innerHTML = `
-      <div class="preparedness-statistics">
-        <h6>Current Preparedness Recommendations</h6>
-        <p><strong>Priority Actions Needed:</strong> ${priorityActions}</p>
-        <p><strong>Time to Prepare:</strong> ${timeToPrepareFarms > 0 ? `${timeToPrepareFarms} farms unaffected` : 'All farms affected'}</p>
-        <p><strong>Risk Level:</strong> <span class="${riskLevel === 'High' ? 'text-danger' : riskLevel === 'Moderate' ? 'text-warning' : 'text-success'}">${riskLevel}</span></p>
-        <div class="mt-3">
-          <h6>Key Actions Required:</h6>
-          <div class="small">${actionList}</div>
-        </div>
-      </div>
-    `;
   }
+}
+
+function resetAssessmentPanels() {
+  // Reset Damage Assessment panel
+  const damageSummary = document.getElementById('damage-summary');
+  const damageDetails = document.getElementById('damage-details');
+  
+  if (damageSummary) damageSummary.style.display = 'block';
+  if (damageDetails) damageDetails.classList.add('d-none');
+  
+  // Reset Preparedness Assessment panel
+  const preparednessSummary = document.getElementById('preparedness-summary');
+  const preparednessDetails = document.getElementById('preparedness-details');
+  
+  if (preparednessSummary) preparednessSummary.style.display = 'block';
+  if (preparednessDetails) preparednessDetails.classList.add('d-none');
 }
 
 function resetFarmDamage(farmId: string) {

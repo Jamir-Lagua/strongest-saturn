@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "clean": "rmdir /s /q .astro dist 2>nul || rm -rf .astro dist"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.0.17",
