@@ -31,6 +31,15 @@ if exist "dist" (
     echo [OK] No dist output found
 )
 
+REM Clear Vite cache (can cause timeout errors)
+echo [CLEAN] Clearing Vite cache (node_modules/.vite)...
+if exist "node_modules\.vite" (
+    rmdir /s /q "node_modules\.vite" >nul 2>&1
+    echo [OK] Vite cache cleared
+) else (
+    echo [OK] No Vite cache found
+)
+
 REM Clear node_modules cache (optional, takes time to reinstall)
 set /p CLEAN_MODULES="Clear node_modules? (y/n, takes 2-3 min to reinstall): "
 if /i "%CLEAN_MODULES%"=="y" (

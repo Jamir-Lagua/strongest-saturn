@@ -63,7 +63,10 @@ if exist ".astro" (
 if exist "dist" (
     rmdir /s /q "dist" >nul 2>&1
 )
-echo [OK] Cache cleared
+if exist "node_modules\.vite" (
+    rmdir /s /q "node_modules\.vite" >nul 2>&1
+)
+echo [OK] Cache cleared (Astro, dist, Vite)
 
 REM Build Astro types
 echo [SETUP] Generating Astro types...
