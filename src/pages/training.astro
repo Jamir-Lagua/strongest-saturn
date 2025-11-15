@@ -258,11 +258,88 @@ import '../styles/training.css';
               </div>
               <div class="form-text mb-3">Default: 42m (Science Garden Station)</div>
               
-              <div class="d-grid">
+              <div class="d-grid gap-2">
                 <button id="train-model-btn" class="btn btn-success">
                   <i class="fas fa-brain me-2"></i>Train Model
                 </button>
+                <button id="deploy-model-btn" class="btn btn-warning" disabled>
+                  <i class="fas fa-rocket me-2"></i>Deploy Model to API
+                </button>
               </div>
+              <div class="alert alert-info mt-2 mb-0" style="font-size: 0.85rem;">
+                <i class="fas fa-info-circle me-1"></i>
+                After training, deploy the model to update the API. Old model will be backed up.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Model Deployment Panel -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="modern-card">
+          <div class="card-header">
+            <div class="d-flex align-items-center">
+              <div class="header-icon bg-warning">
+                <i class="fas fa-rocket"></i>
+              </div>
+              <div>
+                <h5 class="mb-0">Model Deployment</h5>
+                <small class="text-muted">Deploy trained model to production API</small>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <h6 class="text-muted mb-3">Current Production Model</h6>
+                <div class="model-info-card p-3 bg-light rounded">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold">Location:</span>
+                    <code class="text-primary">api/models/</code>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold">Model File:</span>
+                    <span id="prod-model-date" class="text-muted">April 24, 2025</span>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">Status:</span>
+                    <span class="badge bg-success">Active</span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <h6 class="text-muted mb-3">Latest Trained Model</h6>
+                <div class="model-info-card p-3 bg-light rounded">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold">Location:</span>
+                    <code class="text-success">models/</code>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold">Model File:</span>
+                    <span id="trained-model-date" class="text-muted">July 14, 2025</span>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">Status:</span>
+                    <span class="badge bg-warning text-dark">Not Deployed</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="alert alert-warning mt-3 mb-0">
+              <h6 class="alert-heading">
+                <i class="fas fa-exclamation-triangle me-2"></i>Deployment Process
+              </h6>
+              <p class="mb-2">When you deploy the model:</p>
+              <ol class="mb-0" style="padding-left: 1.2rem;">
+                <li>Current production model will be backed up to <code>api/models/backup/</code></li>
+                <li>New trained model will be copied to <code>api/models/</code></li>
+                <li>API will automatically use the new model</li>
+                <li>If issues occur, you can restore from backup</li>
+              </ol>
             </div>
           </div>
         </div>

@@ -155,6 +155,7 @@ const initTrainingPage = () => {
   const elevationInput = getElement<HTMLInputElement>('elevation-input');
   const fetchElevationBtn = getElement<HTMLButtonElement>('fetch-elevation-btn');
   const trainBtn = getElement<HTMLButtonElement>('train-model-btn');
+  const deployBtn = getElement<HTMLButtonElement>('deploy-model-btn');
   const logContent = getElement<HTMLElement>('log-content');
   const trainingStatus = getElement<HTMLElement>('training-status');
   const trainingProgress = getElement<HTMLElement>('training-progress');
@@ -164,6 +165,7 @@ const initTrainingPage = () => {
   const uploadStatus = getElement<HTMLElement>('upload-status');
 
   fetchDatasetStats();
+  fetchModelInfo();
 
   if (treesInput && treesValue) {
     const updateTrees = () => {
@@ -327,6 +329,17 @@ const initTrainingPage = () => {
                   trainingStatus.textContent = 'Completed';
                   trainingStatus.className = 'badge bg-success px-3 py-2';
                 }
+                
+                // Enable deploy button after successful training
+                const deployBtn = getElement<HTMLButtonElement>('deploy-model-btn');
+                if (deployBtn) {
+                  deployBtn.disabled = false;
+                  addLogMessage(logContent, 'You can now deploy this model to the API', 'info');
+                }
+                
+                // Refresh model info to show new dates
+                fetchModelInfo();
+                
                 eventSource.close();
                 resetTrainButton(trainBtn);
                 break;
@@ -369,6 +382,99 @@ const initTrainingPage = () => {
         resetTrainButton(trainBtn);
       }
     });
+  }
+
+  // Model Deployment Handler
+  if (deployBtn) {
+    deployBtn.addEventListener('click', async () => {
+      if (!deployBtn) return;
+
+      const confirmMsg = 
+        '⚠️ Deploy Model to Production API?\n\n' +
+        'This will:\n' +
+        '1. Backup current production model\n' +
+        '2. Copy trained model to API folder\n' +
+        '3. Make new model active for predictions\n\n' +
+        'Continue?';
+
+      if (!confirm(confirmMsg)) return;
+
+      try {
+        deployBtn.disabled = true;
+        deployBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Deploying...';
+
+        const response = await fetch('/api/deploy-model', { method: 'POST' });
+        const result = await response.json();
+
+        if (result.success) {
+          alert(
+            '✅ Model Deployed Successfully!\n\n' +
+            `Deployed: ${result.details.deployed.join(', ')}\n` +
+            `Backup: ${result.details.backupLocation}\n\n` +
+            'The API is now using the new model.'
+          );
+          
+          deployBtn.disabled = true;
+          deployBtn.innerHTML = '<i class="fas fa-check me-2"></i>Deployed';
+          deployBtn.classList.remove('btn-warning');
+          deployBtn.classList.add('btn-success');
+          
+          // Refresh model info
+          fetchModelInfo();
+        } else {
+          throw new Error(result.message || 'Deployment failed');
+        }
+      } catch (error) {
+        console.error('Deployment error:', error);
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        alert('❌ Deployment Failed\n\n' + message);
+        
+        deployBtn.disabled = false;
+        deployBtn.innerHTML = '<i class="fas fa-rocket me-2"></i>Deploy Model to API';
+      }
+    });
+  }
+};
+
+const fetchModelInfo = async () => {
+  try {
+    const response = await fetch('/api/deploy-model');
+    const info = await response.json();
+    
+    // Update production model date
+    const prodDateEl = getElement<HTMLElement>('prod-model-date');
+    if (prodDateEl && info.target.date) {
+      const date = new Date(info.target.date);
+      prodDateEl.textContent = date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      });
+    }
+    
+    // Update trained model date
+    const trainedDateEl = getElement<HTMLElement>('trained-model-date');
+    if (trainedDateEl && info.source.date) {
+      const date = new Date(info.source.date);
+      trainedDateEl.textContent = date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      });
+    }
+    
+    // Enable deploy button if source model exists and is newer than target
+    const deployBtn = getElement<HTMLButtonElement>('deploy-model-btn');
+    if (deployBtn && info.source.exists) {
+      const sourceDate = info.source.date ? new Date(info.source.date).getTime() : 0;
+      const targetDate = info.target.date ? new Date(info.target.date).getTime() : 0;
+      
+      if (sourceDate > targetDate || !info.target.exists) {
+        deployBtn.disabled = false;
+      }
+    }
+  } catch (error) {
+    console.error('Failed to fetch model info:', error);
   }
 };
 

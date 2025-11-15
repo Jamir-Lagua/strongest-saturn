@@ -36,24 +36,51 @@ if not exist "node_modules" (
     echo.
 )
 
-REM Check if Python packages are installed
-echo [SETUP] Checking Python dependencies...
-python -c "import pandas, numpy, sklearn, matplotlib, seaborn, joblib" >nul 2>&1
-if %errorlevel% neq 0 (
-    echo [SETUP] Installing Python dependencies...
-    if exist "requirements.txt" (
-        pip install -r requirements.txt
-    ) else (
-        pip install pandas numpy scikit-learn matplotlib seaborn joblib flask flask-cors
-    )
+REM Check and setup virtual environment
+echo [CHECK] Validating Python environment...
+if not exist "venv" (
+    echo [WARNING] Virtual environment not found!
+    echo [INFO] Creating virtual environment...
+    python -m venv venv
     if %errorlevel% neq 0 (
-        echo [ERROR] Failed to install Python packages!
+        echo [ERROR] Failed to create virtual environment!
+        echo Please run setup_palayan.bat first.
         pause
         exit /b 1
     )
-    echo [OK] Python dependencies installed successfully
-    echo.
+    echo [OK] Virtual environment created
 )
+
+REM Activate virtual environment
+call venv\Scripts\activate.bat >nul 2>&1
+if %errorlevel% neq 0 (
+    echo [WARNING] Could not activate virtual environment
+    echo Continuing with system Python (not recommended)
+) else (
+    echo [OK] Virtual environment activated
+)
+
+REM Verify critical Python packages
+python -c "import pandas, numpy, sklearn, matplotlib, seaborn, joblib" >nul 2>&1
+if %errorlevel% neq 0 (
+    echo [WARNING] Missing Python packages detected!
+    echo [INFO] Installing required packages...
+    if exist "requirements.txt" (
+        pip install -r requirements.txt --quiet
+    ) else (
+        pip install pandas numpy scikit-learn matplotlib seaborn joblib flask flask-cors --quiet
+    )
+    if %errorlevel% neq 0 (
+        echo [ERROR] Failed to install Python packages!
+        echo Please run setup_palayan.bat to configure the environment.
+        pause
+        exit /b 1
+    )
+    echo [OK] Python packages installed
+) else (
+    echo [OK] All Python packages available
+)
+echo.
 
 REM Clear Astro cache to prevent old code from running
 echo [CLEAR] Clearing Astro cache for fresh build...
@@ -78,9 +105,14 @@ echo.
 echo Starting PALAYAN services...
 echo.
 
-REM Start the Flask API in a new window
+REM Start the Flask API in a new window (using venv Python)
 echo [START] Starting Python ML API server...
-start "PALAYAN API" cmd /k "python run_api.py"
+if exist "venv\Scripts\python.exe" (
+    start "PALAYAN API" cmd /k "venv\Scripts\python.exe run_api.py"
+) else (
+    echo [WARNING] Using system Python (virtual environment not found)
+    start "PALAYAN API" cmd /k "python run_api.py"
+)
 
 REM Wait a moment for the API to start
 timeout /t 3 /nobreak >nul

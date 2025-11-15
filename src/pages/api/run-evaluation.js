@@ -1,6 +1,6 @@
-import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { spawnPythonScript } from '../../utils/python-executor.js';
 
 export async function POST() {
   try {
@@ -23,14 +23,30 @@ export async function POST() {
       });
     }
     
-    // Execute the Python evaluation script
+    // Execute the Python evaluation script with our utility
     console.log(`Executing Python script: ${pythonScript}`);
     
-    return new Promise((resolve) => {
-      const pythonProcess = spawn('python', ['evaluate_model_dashboard.py'], {
-        cwd: projectRoot,
-        stdio: ['pipe', 'pipe', 'pipe']
-      });
+    return new Promise(async (resolve) => {
+      let pythonProcess;
+      
+      try {
+        pythonProcess = await spawnPythonScript(pythonScript, [], {
+          cwd: projectRoot,
+          stdio: ['pipe', 'pipe', 'pipe']
+        });
+      } catch (error) {
+        console.error('Failed to start Python process:', error);
+        resolve(new Response(JSON.stringify({
+          success: false,
+          error: 'Failed to start Python',
+          details: error.message,
+          message: 'Please ensure Python is installed and the virtual environment is configured. Run setup_palayan.bat to fix.'
+        }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' }
+        }));
+        return;
+      }
       
       let stdout = '';
       let stderr = '';
@@ -92,21 +108,13 @@ export async function POST() {
       });
       
       pythonProcess.on('error', (error) => {
-        console.error('Failed to start Python process:', error);
-        
-        let errorMessage = 'Failed to start Python process';
-        let errorDetails = error.message;
-        
-        if (error.code === 'ENOENT') {
-          errorMessage = 'Python not found';
-          errorDetails = 'Python is not installed or not in PATH. Please install Python and make sure it\'s accessible from command line.';
-        }
+        console.error('Python process error:', error);
         
         resolve(new Response(JSON.stringify({
           success: false,
-          error: errorMessage,
-          details: errorDetails,
-          message: 'Please ensure Python is installed and accessible from command line.'
+          error: 'Python execution error',
+          details: error.message,
+          message: 'An error occurred during Python execution. Check the console for details.'
         }), {
           status: 500,
           headers: { 'Content-Type': 'application/json' }

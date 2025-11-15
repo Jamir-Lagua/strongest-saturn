@@ -708,9 +708,10 @@ const runNewEvaluation = async () => {
       if (confirm(errorMsg)) {
         const instructionMsg = `🔧 Manual Evaluation Process:\n\n` +
           `1. Open PowerShell terminal\n` +
-          `2. Navigate to: d:\\strong-saturn - Copy\n` +
-          `3. Run: python evaluate_model_dashboard.py\n` +
-          `4. Click "Refresh Dashboard" when done\n\n` +
+          `2. Navigate to your project directory\n` +
+          `3. Activate venv: .\\venv\\Scripts\\activate\n` +
+          `4. Run: python evaluate_model_dashboard.py\n` +
+          `5. Click "Refresh Dashboard" when done\n\n` +
           `Copy the command to clipboard?`;
         
         if (confirm(instructionMsg)) {
@@ -744,9 +745,10 @@ const runNewEvaluation = async () => {
     if (confirm(errorMessage)) {
       const manualMsg = `🔧 Manual Evaluation Process:\n\n` +
         `1. Open PowerShell terminal\n` +
-        `2. Navigate to: d:\\strong-saturn - Copy\n` +
-        `3. Run: python evaluate_model_dashboard.py\n` +
-        `4. Click "Refresh Dashboard" when complete\n\n` +
+        `2. Navigate to your project directory\n` +
+        `3. Activate venv: .\\venv\\Scripts\\activate\n` +
+        `4. Run: python evaluate_model_dashboard.py\n` +
+        `5. Click "Refresh Dashboard" when complete\n\n` +
         `Copy command to clipboard?`;
       
       if (confirm(manualMsg)) {

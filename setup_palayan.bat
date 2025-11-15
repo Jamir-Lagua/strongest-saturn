@@ -47,23 +47,65 @@ if %errorlevel% neq 0 (
 )
 echo [OK] Node.js dependencies installed
 
-REM Install Python dependencies
+REM Create and configure virtual environment
 echo.
-echo [SETUP] Installing Python dependencies...
+echo [SETUP] Setting up Python virtual environment...
+if not exist "venv" (
+    echo Creating virtual environment...
+    python -m venv venv
+    if %errorlevel% neq 0 (
+        echo [ERROR] Failed to create virtual environment!
+        echo Try running: python -m pip install --upgrade pip
+        pause
+        exit /b 1
+    )
+    echo [OK] Virtual environment created
+) else (
+    echo [OK] Virtual environment already exists
+)
+
+REM Activate virtual environment and install dependencies
+echo.
+echo [SETUP] Installing Python dependencies in virtual environment...
+call venv\Scripts\activate.bat
+if %errorlevel% neq 0 (
+    echo [ERROR] Failed to activate virtual environment!
+    pause
+    exit /b 1
+)
+
+REM Upgrade pip first
+python -m pip install --upgrade pip
+
+REM Install dependencies
 if exist "requirements.txt" (
     echo Installing from requirements.txt...
     pip install -r requirements.txt
+    if %errorlevel% neq 0 (
+        echo [ERROR] Failed to install Python dependencies!
+        echo Check your internet connection and try again.
+        call venv\Scripts\deactivate.bat
+        pause
+        exit /b 1
+    )
 ) else (
     echo Installing core packages...
     pip install pandas numpy scikit-learn matplotlib seaborn joblib flask flask-cors
 )
+
+REM Verify critical packages
+echo.
+echo [CHECK] Verifying Python packages...
+python -c "import sklearn, pandas, joblib; print('✓ All critical packages installed')" >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [WARNING] Some Python packages may have failed to install.
-    echo You may need to install them manually:
-    echo   pip install -r requirements.txt
-    echo.
+    echo [WARNING] Some critical packages may be missing!
+    echo Try running: pip install scikit-learn pandas joblib
+) else (
+    echo [OK] All critical packages verified
 )
-echo [OK] Python dependencies installation completed
+
+call venv\Scripts\deactivate.bat
+echo [OK] Python environment configured successfully
 
 REM Generate Astro types and build configuration
 echo.

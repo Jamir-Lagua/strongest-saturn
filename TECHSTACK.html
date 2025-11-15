@@ -641,44 +641,45 @@
             <h2 class="arch">Architecture Overview</h2>
 
             <div class="architecture-diagram">
-                <pre>┌─────────────────────────────────────────────────────────┐
-│                    PALAYAN System                        │
+                <pre>
+┌─────────────────────────────────────────────────────────┐
+│                    PALAYAN System                       │
 └─────────────────────────────────────────────────────────┘
 
 ┌──────────────────────────────────────────────────────────────┐
 │              Frontend Layer (Astro + TypeScript)             │
 ├──────────────────────────────────────────────────────────────┤
-│ • Pages: Home, Typhoon Simulator, Evaluation, Training      │
-│ • Components: Cards, Charts, Maps, Forms                    │
-│ • Scripts: Simulation engines, ML, Weather                  │
-│ • Styling: Tailwind + Bootstrap + Custom themes             │
+│ • Pages: Home, Typhoon Simulator, Evaluation, Training       │
+│ • Components: Cards, Charts, Maps, Forms                     │
+│ • Scripts: Simulation engines, ML, Weather                   │
+│ • Styling: Tailwind + Bootstrap + Custom themes              │
 └──────────────────────────────────────────────────────────────┘
                          ↑↓ REST API
 ┌──────────────────────────────────────────────────────────────┐
-│           API Layer (Node.js / Python Flask)                │
+│           API Layer (Node.js / Python Flask)                 │
 ├──────────────────────────────────────────────────────────────┤
-│ • Astro Routes: /api/run-evaluation, /api/train            │
-│ • Flask Server: ML predictions, data processing             │
-│ • Cross-process: Python script execution                    │
+│ • Astro Routes: /api/run-evaluation, /api/train              │
+│ • Flask Server: ML predictions, data processing              │
+│ • Cross-process: Python script execution                     │
 └──────────────────────────────────────────────────────────────┘
                          ↑↓ Data
 ┌──────────────────────────────────────────────────────────────┐
-│           ML & Data Processing Layer (Python)               │
+│           ML & Data Processing Layer (Python)                │
 ├──────────────────────────────────────────────────────────────┤
-│ • Model: Random Forest Regressor                            │
-│ • Data: processed_rice_data.csv (1000+ records)             │
-│ • Preprocessing: Scaling, feature engineering               │
-│ • Evaluation: Metrics, residuals, feature importance        │
+│ • Model: Random Forest Regressor                             │
+│ • Data: processed_rice_data.csv (1000+ records)              │
+│ • Preprocessing: Scaling, feature engineering                │
+│ • Evaluation: Metrics, residuals, feature importance         │
 └──────────────────────────────────────────────────────────────┘
                          ↑↓ Physics & Algorithms
 ┌──────────────────────────────────────────────────────────────┐
-│                   Simulation Engines                        │
+│                   Simulation Engines                         │
 ├──────────────────────────────────────────────────────────────┤
-│ • Wind Physics: Rankine vortex model                        │
-│ • Typhoon: Path animation & visualization                  │
-│ • Damage: Multi-factor assessment                          │
-│ • Monte Carlo: Scenario-based forecasting                  │
-│ • Weather: Geographic collection & simulation               │
+│ • Wind Physics: Rankine vortex model                         │
+│ • Typhoon: Path animation & visualization                    │
+│ • Damage: Multi-factor assessment                            │
+│ • Monte Carlo: Scenario-based forecasting                    │
+│ • Weather: Geographic collection & simulation                │
 └──────────────────────────────────────────────────────────────┘</pre>
             </div>
 
