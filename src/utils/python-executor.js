@@ -124,19 +124,25 @@ export async function getPythonExecutable() {
  * @returns {Promise<Object>} Python process with enhanced error handling
  */
 export async function spawnPythonScript(scriptPath, args = [], options = {}) {
-  const { executable } = await getPythonExecutable();
+  const { executable, isVenv } = await getPythonExecutable();
   
   // Validate script exists
   if (!existsSync(scriptPath)) {
     throw new Error(`Python script not found: ${scriptPath}`);
   }
   
-  console.log(`Executing: ${executable} ${scriptPath} ${args.join(' ')}`);
+  const envInfo = isVenv ? 'venv' : 'system';
+  console.log(`[Python Executor] Using ${envInfo} Python: ${executable}`);
+  console.log(`[Python Executor] Executing: ${executable} ${scriptPath} ${args.join(' ')}`);
   
   const pythonProcess = spawn(executable, [scriptPath, ...args], {
     cwd: process.cwd(),
     ...options
   });
+  
+  // Store the executable info on the process for debugging
+  pythonProcess.pythonExecutable = executable;
+  pythonProcess.isVenv = isVenv;
   
   // Add helpful error context
   pythonProcess.on('error', (error) => {

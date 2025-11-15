@@ -36,10 +36,11 @@ export async function GET({ request }) {
           '--elevation', elevation.toString()
         ]);
         
-        // Send initial success message
+        // Send initial success message with Python info
+        const envType = pythonProcess.isVenv ? 'virtual environment' : 'system';
         sendMessage({
           type: 'log',
-          message: '✓ Python environment validated and ready'
+          message: `✓ Python environment validated (${envType}): ${pythonProcess.pythonExecutable}`
         });
       
         // Handle log output

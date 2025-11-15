@@ -4,6 +4,20 @@ dist/
 # dependencies
 node_modules/
 
+# Python virtual environment (DO NOT COMMIT - has machine-specific paths)
+venv/
+env/
+.venv/
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+.Python
+
+# Python cache and compiled files
+*.py[cod]
+*$py.class
+
 # logs
 npm-debug.log*
 yarn-debug.log*
