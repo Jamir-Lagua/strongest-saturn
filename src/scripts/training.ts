@@ -478,8 +478,239 @@ const fetchModelInfo = async () => {
   }
 };
 
+// Time-Series Model Training Functions
+const initTimeSeriesTraining = () => {
+  const trainBtn = getElement<HTMLButtonElement>('train-timeseries-btn');
+  const generateBtn = getElement<HTMLButtonElement>('generate-predictions-btn');
+  const logContent = getElement<HTMLDivElement>('ts-log-content');
+  const progressBar = getElement<HTMLDivElement>('ts-training-progress');
+  
+  const addTSLog = (message: string, type: LogType) => {
+    if (!logContent) return;
+    
+    const lines = message.split('\n');
+    for (const line of lines) {
+      const wrapper = document.createElement('p');
+      wrapper.className = 'mb-1';
+      
+      const bullet = document.createElement('span');
+      bullet.textContent = '• ';
+      bullet.className = type === 'error' ? 'text-danger' : 
+                         type === 'success' ? 'text-success' : 
+                         type === 'warning' ? 'text-warning' : 'text-info';
+      
+      const text = document.createElement('span');
+      text.textContent = line || ' ';
+      text.className = type === 'error' ? 'text-danger' : 
+                       type === 'success' ? 'text-success' : '';
+      
+      wrapper.append(bullet, text);
+      logContent.appendChild(wrapper);
+    }
+    
+    const container = getElement<HTMLDivElement>('ts-log-container');
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
+  };
+  
+  const updateTSProgress = (percentage: number) => {
+    if (!progressBar) return;
+    progressBar.style.width = `${percentage}%`;
+    progressBar.setAttribute('aria-valuenow', percentage.toString());
+    progressBar.textContent = `${percentage}%`;
+  };
+  
+  if (trainBtn) {
+    trainBtn.addEventListener('click', async () => {
+      // Get selected months
+      const monthsRadio = document.querySelector<HTMLInputElement>('input[name="ts-months"]:checked');
+      const customMonthsInput = getElement<HTMLInputElement>('ts-custom-months');
+      
+      let months = 12;
+      if (customMonthsInput?.value && parseInt(customMonthsInput.value) > 0) {
+        months = parseInt(customMonthsInput.value);
+        if (months < 1 || months > 60) {
+          alert('⚠️ Custom months must be between 1 and 60');
+          return;
+        }
+      } else if (monthsRadio) {
+        months = parseInt(monthsRadio.value);
+      }
+      
+      // Clear log and reset progress
+      if (logContent) logContent.innerHTML = '';
+      updateTSProgress(0);
+      
+      addTSLog(`Starting time-series model training for ${months} months ahead...`, 'info');
+      
+      trainBtn.disabled = true;
+      trainBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Training...';
+      
+      try {
+        addTSLog('Loading historical weather data (2012-2022)...', 'info');
+        updateTSProgress(10);
+        
+        addTSLog('Creating lagged features (LAG1) and seasonal features (MONTH_SIN, MONTH_COS)...', 'info');
+        updateTSProgress(20);
+        
+        addTSLog('Computing 3-month rolling averages for all variables...', 'info');
+        updateTSProgress(30);
+        
+        addTSLog('Splitting data: Training (2012-2021) | Test (2022)...', 'info');
+        updateTSProgress(40);
+        
+        addTSLog('Training Random Forest models for 6 targets:', 'info');
+        addTSLog('  → RAINFALL (n_estimators=100)', 'info');
+        addTSLog('  → TMEAN (n_estimators=100)', 'info');
+        addTSLog('  → TMAX (n_estimators=100)', 'info');
+        addTSLog('  → TMIN (n_estimators=100)', 'info');
+        addTSLog('  → RH (n_estimators=100)', 'info');
+        addTSLog('  → WIND_SPEED (n_estimators=200, max_depth=5, max_features=sqrt)', 'info');
+        updateTSProgress(50);
+        
+        // Call Python training script via API
+        const response = await fetch('/api/train-timeseries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ months_ahead: months })
+        });
+        
+        if (!response.ok) {
+          throw new Error(`API returned status ${response.status}`);
+        }
+        
+        const result = await response.json();
+        
+        updateTSProgress(70);
+        addTSLog('Training completed! Validating on 2022 test data...', 'success');
+        
+        // Display validation results
+        if (result.validation) {
+          updateTSProgress(80);
+          addTSLog('Validation Results (2022 Test Set):', 'success');
+          for (const [key, metrics] of Object.entries(result.validation)) {
+            const m = metrics as { rmse: number; mae: number; r2: number };
+            addTSLog(`  ${key}: RMSE=${m.rmse.toFixed(3)}, MAE=${m.mae.toFixed(3)}, R²=${m.r2.toFixed(3)}`, 'info');
+          }
+        }
+        
+        updateTSProgress(90);
+        addTSLog(`Generating ${months}-month predictions (starting from Dec 2022)...`, 'info');
+        addTSLog('Using recursive forecasting with rolling features...', 'info');
+        
+        updateTSProgress(100);
+        addTSLog(`✓ Training complete! Models saved to models/ directory`, 'success');
+        addTSLog(`✓ Future predictions generated and saved to models/future_predictions.json`, 'success');
+        addTSLog(`✓ Validation results saved to models/ts_validation_results.json`, 'success');
+        
+        trainBtn.disabled = false;
+        trainBtn.innerHTML = '<i class="fas fa-check me-2"></i>Training Complete';
+        trainBtn.classList.add('btn-success');
+        
+        if (generateBtn) {
+          generateBtn.disabled = false;
+        }
+        
+        // Reload future predictions component
+        setTimeout(() => {
+          addTSLog('Reloading Future Prediction panel...', 'info');
+          if (typeof window.loadFuturePredictions === 'function') {
+            window.loadFuturePredictions();
+          } else {
+            addTSLog('Future Prediction panel will refresh on page reload', 'warning');
+          }
+        }, 1000);
+        
+      } catch (error) {
+        console.error('Time-series training error:', error);
+        updateTSProgress(0);
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        
+        if (message.includes('Failed to fetch') || message.includes('NetworkError')) {
+          addTSLog('❌ Error: Unable to connect to API server', 'error');
+          addTSLog('Make sure the Flask API is running on port 5000', 'error');
+          addTSLog('Run: python api/app.py', 'warning');
+        } else if (message.includes('404')) {
+          addTSLog('❌ Error: Training endpoint not found', 'error');
+          addTSLog('You can train manually: python train_timeseries_model.py ' + months, 'warning');
+        } else {
+          addTSLog(`❌ Training failed: ${message}`, 'error');
+        }
+        
+        trainBtn.disabled = false;
+        trainBtn.innerHTML = '<i class="fas fa-play-circle me-2"></i>Train Time-Series Model';
+        trainBtn.classList.remove('btn-success');
+      }
+    });
+  }
+  
+  if (generateBtn) {
+    generateBtn.addEventListener('click', async () => {
+      if (logContent) logContent.innerHTML = '';
+      updateTSProgress(0);
+      
+      addTSLog('Regenerating predictions from trained models...', 'info');
+      generateBtn.disabled = true;
+      generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+      
+      try {
+        const monthsRadio = document.querySelector<HTMLInputElement>('input[name="ts-months"]:checked');
+        const customMonthsInput = getElement<HTMLInputElement>('ts-custom-months');
+        
+        let months = 12;
+        if (customMonthsInput?.value && parseInt(customMonthsInput.value) > 0) {
+          months = parseInt(customMonthsInput.value);
+        } else if (monthsRadio) {
+          months = parseInt(monthsRadio.value);
+        }
+        
+        updateTSProgress(30);
+        
+        const response = await fetch('/api/generate-predictions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ months_ahead: months })
+        });
+        
+        if (!response.ok) {
+          throw new Error(`API returned status ${response.status}`);
+        }
+        
+        updateTSProgress(70);
+        addTSLog('✓ Predictions generated successfully', 'success');
+        
+        updateTSProgress(100);
+        addTSLog(`✓ ${months}-month predictions saved to models/future_predictions.json`, 'success');
+        
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '<i class="fas fa-check me-2"></i>Generated';
+        
+        // Reload future predictions
+        setTimeout(() => {
+          if (typeof window.loadFuturePredictions === 'function') {
+            window.loadFuturePredictions();
+          }
+        }, 500);
+        
+      } catch (error) {
+        console.error('Generate predictions error:', error);
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        addTSLog(`❌ Generation failed: ${message}`, 'error');
+        
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '<i class="fas fa-magic me-2"></i>Generate Predictions';
+      }
+    });
+  }
+};
+
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initTrainingPage);
+  document.addEventListener('DOMContentLoaded', () => {
+    initTrainingPage();
+    initTimeSeriesTraining();
+  });
 } else {
   initTrainingPage();
+  initTimeSeriesTraining();
 }

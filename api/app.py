@@ -156,6 +156,252 @@ def rule_based_prediction(rainfall, temperature, humidity, season, soil_type, nd
     # Ensure risk is between 0-100%
     return min(100, max(0, risk))
 
+@app.route('/predict/future', methods=['GET'])
+def predict_future():
+    """
+    Get future weather predictions for the next 12 months.
+    Returns predictions based on time-series model.
+    """
+    try:
+        # Load predictions from pre-generated file
+        predictions_path = os.path.join(os.path.dirname(__file__), '..', 'models', 'future_predictions.json')
+        
+        if not os.path.exists(predictions_path):
+            return jsonify({
+                'error': 'Predictions not available. Please run train_timeseries_model.py first.',
+                'success': False
+            }), 404
+        
+        import json
+        with open(predictions_path, 'r') as f:
+            predictions = json.load(f)
+        
+        # Add month names for easier display
+        month_names = ['January', 'February', 'March', 'April', 'May', 'June',
+                      'July', 'August', 'September', 'October', 'November', 'December']
+        
+        for pred in predictions:
+            pred['MONTH_NAME'] = month_names[pred['MONTH'] - 1]
+            # Round values for cleaner display
+            pred['RAINFALL'] = round(pred['RAINFALL'], 1)
+            pred['TMEAN'] = round(pred['TMEAN'], 1)
+            pred['TMAX'] = round(pred['TMAX'], 1)
+            pred['TMIN'] = round(pred['TMIN'], 1)
+            pred['RH'] = round(pred['RH'], 1)
+            pred['WIND_SPEED'] = round(pred['WIND_SPEED'], 1)
+        
+        return jsonify({
+            'success': True,
+            'predictions': predictions,
+            'model_type': 'Random Forest Time-Series',
+            'note': 'Predictions use recursive forecasting from last known data point (Dec 2022)'
+        })
+    
+    except Exception as e:
+        print(f"Error loading predictions: {e}")
+        return jsonify({
+            'error': str(e),
+            'success': False
+        }), 500
+
+@app.route('/historical/<int:year>', methods=['GET'])
+def get_historical_data(year):
+    """
+    Get historical weather data for a specific year.
+    """
+    try:
+        # Load historical data
+        data_path = os.path.join(os.path.dirname(__file__), '..', 'data', 'Science-Garden-Monthly-Data.csv')
+        
+        if not os.path.exists(data_path):
+            return jsonify({
+                'error': 'Historical data file not found',
+                'success': False
+            }), 404
+        
+        import pandas as pd
+        df = pd.read_csv(data_path)
+        
+        # Filter by year
+        year_data = df[df['YEAR'] == year]
+        
+        if len(year_data) == 0:
+            return jsonify({
+                'error': f'No data found for year {year}',
+                'success': False
+            }), 404
+        
+        # Convert to list of dictionaries
+        data = year_data.to_dict('records')
+        
+        return jsonify({
+            'success': True,
+            'year': year,
+            'data': data
+        })
+    
+    except Exception as e:
+        print(f"Error loading historical data: {e}")
+        return jsonify({
+            'error': str(e),
+            'success': False
+        }), 500
+
+@app.route('/api/train-timeseries', methods=['POST'])
+def train_timeseries():
+    """
+    Train the time-series Random Forest model for future weather prediction.
+    """
+    try:
+        data = request.json
+        months_ahead = data.get('months_ahead', 12)
+        
+        # Validate months_ahead
+        if not isinstance(months_ahead, int) or months_ahead < 1 or months_ahead > 60:
+            return jsonify({
+                'error': 'months_ahead must be an integer between 1 and 60',
+                'success': False
+            }), 400
+        
+        print(f"Starting time-series training for {months_ahead} months ahead...")
+        
+        # Import and run training
+        import subprocess
+        import sys
+        
+        # Get the project root directory
+        project_root = os.path.join(os.path.dirname(__file__), '..')
+        train_script = os.path.join(project_root, 'train_timeseries_model.py')
+        
+        if not os.path.exists(train_script):
+            return jsonify({
+                'error': f'Training script not found at {train_script}',
+                'success': False
+            }), 404
+        
+        # Run training script
+        result = subprocess.run(
+            [sys.executable, train_script, str(months_ahead)],
+            cwd=project_root,
+            capture_output=True,
+            text=True,
+            timeout=300  # 5 minute timeout
+        )
+        
+        if result.returncode != 0:
+            return jsonify({
+                'error': f'Training failed: {result.stderr}',
+                'success': False,
+                'stdout': result.stdout
+            }), 500
+        
+        # Load validation results
+        validation_path = os.path.join(project_root, 'models', 'ts_validation_results.json')
+        validation_data = {}
+        
+        if os.path.exists(validation_path):
+            import json
+            with open(validation_path, 'r') as f:
+                validation_data = json.load(f)
+        
+        return jsonify({
+            'success': True,
+            'months_ahead': months_ahead,
+            'validation': validation_data,
+            'message': f'Successfully trained models for {months_ahead} months ahead',
+            'stdout': result.stdout
+        })
+    
+    except subprocess.TimeoutExpired:
+        return jsonify({
+            'error': 'Training timed out (>5 minutes)',
+            'success': False
+        }), 500
+    except Exception as e:
+        print(f"Error training time-series model: {e}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({
+            'error': str(e),
+            'success': False
+        }), 500
+
+@app.route('/api/generate-predictions', methods=['POST'])
+def generate_predictions():
+    """
+    Generate predictions using already-trained time-series models.
+    """
+    try:
+        data = request.json
+        months_ahead = data.get('months_ahead', 12)
+        
+        # Validate months_ahead
+        if not isinstance(months_ahead, int) or months_ahead < 1 or months_ahead > 60:
+            return jsonify({
+                'error': 'months_ahead must be an integer between 1 and 60',
+                'success': False
+            }), 400
+        
+        print(f"Generating predictions for {months_ahead} months ahead...")
+        
+        # Check if models exist
+        project_root = os.path.join(os.path.dirname(__file__), '..')
+        models_dir = os.path.join(project_root, 'models')
+        
+        required_files = [
+            'ts_model_rainfall.pkl',
+            'ts_model_tmean.pkl',
+            'ts_scaler.pkl',
+            'ts_features.pkl'
+        ]
+        
+        for filename in required_files:
+            if not os.path.exists(os.path.join(models_dir, filename)):
+                return jsonify({
+                    'error': f'Required model file not found: {filename}. Please train the model first.',
+                    'success': False
+                }), 404
+        
+        # Run prediction generation
+        import subprocess
+        import sys
+        
+        train_script = os.path.join(project_root, 'train_timeseries_model.py')
+        
+        # We'll use the same script but just for generation
+        # (The script generates predictions as part of training)
+        result = subprocess.run(
+            [sys.executable, train_script, str(months_ahead)],
+            cwd=project_root,
+            capture_output=True,
+            text=True,
+            timeout=120  # 2 minute timeout
+        )
+        
+        if result.returncode != 0:
+            return jsonify({
+                'error': f'Prediction generation failed: {result.stderr}',
+                'success': False
+            }), 500
+        
+        return jsonify({
+            'success': True,
+            'months_ahead': months_ahead,
+            'message': f'Successfully generated {months_ahead} months of predictions'
+        })
+    
+    except subprocess.TimeoutExpired:
+        return jsonify({
+            'error': 'Prediction generation timed out',
+            'success': False
+        }), 500
+    except Exception as e:
+        print(f"Error generating predictions: {e}")
+        return jsonify({
+            'error': str(e),
+            'success': False
+        }), 500
+
 if __name__ == '__main__':
     port = 5000
     print(f"Starting PALAYAN ML API server on port {port}...")

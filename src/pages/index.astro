@@ -7,6 +7,8 @@ import Hero from '../components/Hero.astro';
 import WeatherForecast from '../components/WeatherForecast.astro';
 import NDVIMap from '../components/NDVIMap.astro';
 import RiceSupplyData from '../components/RiceSupplyData.astro';
+import HistoricalDataViewer from '../components/HistoricalDataViewer.astro';
+import FuturePrediction from '../components/FuturePrediction.astro';
 import SimulationPanel from '../components/SimulationPanel.astro';
 ---
 
@@ -17,6 +19,8 @@ import SimulationPanel from '../components/SimulationPanel.astro';
   <WeatherForecast />
   <NDVIMap />
   <RiceSupplyData />
+  <HistoricalDataViewer />
+  <FuturePrediction />
   <SimulationPanel />
   
   <Footer slot="footer" />
@@ -26,5 +30,7 @@ import SimulationPanel from '../components/SimulationPanel.astro';
   <script src="../scripts/weather.js"></script>
   <script src="../scripts/charts.js"></script>
   <script src="../scripts/weather-simulation.js"></script>
+  <script src="../scripts/historical-data.js"></script>
+  <script src="../scripts/future-prediction.js"></script>
   <script src="../scripts/simulation-panel.js"></script>
 </BaseLayout>

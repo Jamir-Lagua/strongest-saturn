@@ -1,0 +1,60 @@
+{
+  "test_year": 2022,
+  "metrics": {
+    "RAINFALL": {
+      "RMSE": 87.16048829745046,
+      "MAE": 67.52445764640453,
+      "R2": 0.8232181227802386
+    },
+    "TMEAN": {
+      "RMSE": 0.5005450972528547,
+      "MAE": 0.3833501818783076,
+      "R2": 0.7603033747486023
+    },
+    "TMAX": {
+      "RMSE": 0.5687417868465572,
+      "MAE": 0.37536878306878324,
+      "R2": 0.7843551865963904
+    },
+    "TMIN": {
+      "RMSE": 0.5540461440800152,
+      "MAE": 0.4111779100529083,
+      "R2": 0.7036321375335547
+    },
+    "RH": {
+      "RMSE": 2.3748172675059336,
+      "MAE": 1.9313867128242184,
+      "R2": 0.8036448221029047
+    },
+    "WIND_SPEED": {
+      "RMSE": 0.21794555772555954,
+      "MAE": 0.104288465007215,
+      "R2": 0.3781783342680046
+    }
+  },
+  "feature_cols": [
+    "RAINFALL_LAG1",
+    "TMEAN_LAG1",
+    "TMAX_LAG1",
+    "TMIN_LAG1",
+    "RH_LAG1",
+    "WIND_SPEED_LAG1",
+    "MONTH_SIN",
+    "MONTH_COS",
+    "RAINFALL_ROLL3",
+    "TMEAN_ROLL3",
+    "TMAX_ROLL3",
+    "TMIN_ROLL3",
+    "RH_ROLL3",
+    "WIND_SPEED_ROLL3"
+  ],
+  "target_cols": [
+    "RAINFALL",
+    "TMEAN",
+    "TMAX",
+    "TMIN",
+    "RH",
+    "WIND_SPEED"
+  ],
+  "training_date": "2025-11-23T23:13:44.757407"
+}
