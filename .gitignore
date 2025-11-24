@@ -1,5 +1,6 @@
 # build output
 dist/
+.astro/
 
 # dependencies
 node_modules/
@@ -26,9 +27,31 @@ pnpm-debug.log*
 
 # environment variables (keeping .env.production for safety)
 .env.production
+.env
 
-# macOS-specific files...
+# macOS-specific files
 .DS_Store
 
 # jetbrains setting folder
 .idea/
+
+# VS Code settings (optional - uncomment to ignore)
+# .vscode/
+
+# Archive and backup folders
+ARCHIVE/
+backup/
+
+# Test files
+test-files/
+
+# Trained model files (large binary files)
+models/*.pkl
+models/*.json
+
+# Data exports
+exports/*.geojson
+exports/*.json
+
+# Windows shortcuts
+*.lnk
