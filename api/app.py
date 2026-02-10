@@ -404,5 +404,17 @@ def generate_predictions():
 
 if __name__ == '__main__':
     port = 5000
-    print(f"Starting PALAYAN ML API server on port {port}...")
+    print("=" * 60)
+    print(f"🌾 PALAYAN ML API Server Starting on port {port}")
+    print("=" * 60)
+    print("\n📍 Available Endpoints:")
+    print("   GET  /test")
+    print("   POST /predict")
+    print("   GET  /predict/future")
+    print("   GET  /historical/<year>")
+    print("   POST /api/train-timeseries")
+    print("   POST /api/generate-predictions")
+    print(f"\n🌐 Access at: http://localhost:{port}")
+    print("=" * 60)
+    print()
     app.run(host='0.0.0.0', port=port, debug=True)

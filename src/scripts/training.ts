@@ -570,7 +570,7 @@ const initTimeSeriesTraining = () => {
         updateTSProgress(50);
         
         // Call Python training script via API
-        const response = await fetch('/api/train-timeseries', {
+        const response = await fetch('http://localhost:5000/api/train-timeseries', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ months_ahead: months })
@@ -586,13 +586,35 @@ const initTimeSeriesTraining = () => {
         addTSLog('Training completed! Validating on 2022 test data...', 'success');
         
         // Display validation results
-        if (result.validation) {
+        if (result.validation && typeof result.validation === 'object') {
           updateTSProgress(80);
           addTSLog('Validation Results (2022 Test Set):', 'success');
-          for (const [key, metrics] of Object.entries(result.validation)) {
-            const m = metrics as { rmse: number; mae: number; r2: number };
-            addTSLog(`  ${key}: RMSE=${m.rmse.toFixed(3)}, MAE=${m.mae.toFixed(3)}, R²=${m.r2.toFixed(3)}`, 'info');
+          
+          try {
+            // Check if validation has a 'metrics' property (nested structure)
+            const metricsData = result.validation.metrics || result.validation;
+            
+            if (metricsData && typeof metricsData === 'object') {
+              for (const [key, metrics] of Object.entries(metricsData)) {
+                if (metrics && typeof metrics === 'object') {
+                  const m = metrics as any;
+                  // Check for uppercase or lowercase keys
+                  const rmse = m.RMSE || m.rmse;
+                  const mae = m.MAE || m.mae;
+                  const r2 = m.R2 || m.r2;
+                  
+                  if (rmse !== undefined && mae !== undefined && r2 !== undefined) {
+                    addTSLog(`  ${key}: RMSE=${Number(rmse).toFixed(3)}, MAE=${Number(mae).toFixed(3)}, R²=${Number(r2).toFixed(3)}`, 'info');
+                  }
+                }
+              }
+            }
+          } catch (err) {
+            addTSLog('  (Validation metrics available in models/ts_validation_results.json)', 'info');
+            console.error('Error displaying validation results:', err);
           }
+        } else {
+          addTSLog('Validation metrics saved to models/ts_validation_results.json', 'info');
         }
         
         updateTSProgress(90);
@@ -630,12 +652,19 @@ const initTimeSeriesTraining = () => {
         if (message.includes('Failed to fetch') || message.includes('NetworkError')) {
           addTSLog('❌ Error: Unable to connect to API server', 'error');
           addTSLog('Make sure the Flask API is running on port 5000', 'error');
-          addTSLog('Run: python api/app.py', 'warning');
+          addTSLog('Check terminal: python api/app.py should be running', 'warning');
+          addTSLog('Alternative: Train manually with: python train_timeseries_model.py ' + months, 'info');
         } else if (message.includes('404')) {
           addTSLog('❌ Error: Training endpoint not found', 'error');
-          addTSLog('You can train manually: python train_timeseries_model.py ' + months, 'warning');
+          addTSLog('API server may need restart. Press Ctrl+C and run: python api/app.py', 'warning');
+          addTSLog('Alternative: Train manually with: python train_timeseries_model.py ' + months, 'info');
+        } else if (message.includes('500')) {
+          addTSLog('❌ Error: Training script failed on server', 'error');
+          addTSLog('Check API terminal for Python errors', 'warning');
+          addTSLog('Alternative: Train manually with: python train_timeseries_model.py ' + months, 'info');
         } else {
           addTSLog(`❌ Training failed: ${message}`, 'error');
+          addTSLog('Alternative: Train manually with: python train_timeseries_model.py ' + months, 'info');
         }
         
         trainBtn.disabled = false;
@@ -667,7 +696,7 @@ const initTimeSeriesTraining = () => {
         
         updateTSProgress(30);
         
-        const response = await fetch('/api/generate-predictions', {
+        const response = await fetch('http://localhost:5000/api/generate-predictions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ months_ahead: months })

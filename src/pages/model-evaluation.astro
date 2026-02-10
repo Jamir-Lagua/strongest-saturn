@@ -245,6 +245,29 @@ import Footer from '../components/Footer.astro';
     gap: 0.5rem;
   }
 
+  /* Tab Pills */
+  .nav-pills .nav-link {
+    background: #f8fafc;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .nav-pills .nav-link:hover {
+    background: #e2e8f0;
+    transform: translateY(-2px);
+  }
+
+  .nav-pills .nav-link.active {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: white;
+    border-color: #059669;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+  }
+
   @media (prefers-color-scheme: dark) {
     .metric-card {
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
@@ -335,6 +358,22 @@ import Footer from '../components/Footer.astro';
     .accuracy-circle {
       box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
     }
+
+    .nav-pills .nav-link {
+      background: #1e293b;
+      color: #cbd5e1;
+      border-color: #334155;
+    }
+
+    .nav-pills .nav-link:hover {
+      background: #334155;
+    }
+
+    .nav-pills .nav-link.active {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: white;
+      border-color: #059669;
+    }
   }
 
   @media (max-width: 992px) {
@@ -377,7 +416,7 @@ import Footer from '../components/Footer.astro';
             Model Performance Dashboard
           </h1>
           <p class="lead text-white-50 mb-0">
-            Random Forest Rice Yield Prediction Model
+            Rice Yield & Weather Prediction Models
           </p>
         </div>
       </div>
@@ -385,6 +424,23 @@ import Footer from '../components/Footer.astro';
   </section>
 
   <div class="container-fluid px-4 py-4">
+    <!-- Model Selector Tabs -->
+    <ul class="nav nav-pills mb-4 justify-content-center" id="model-tabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="rice-yield-tab" data-bs-toggle="pill" data-bs-target="#rice-yield" type="button" role="tab">
+          <i class="fas fa-seedling me-2"></i>Rice Yield Model
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="weather-tab" data-bs-toggle="pill" data-bs-target="#weather" type="button" role="tab">
+          <i class="fas fa-cloud-sun me-2"></i>Weather Prediction Models
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="model-tabs-content">
+      <!-- Rice Yield Model Tab -->
+      <div class="tab-pane fade show active" id="rice-yield" role="tabpanel">
     <!-- Key Metrics Cards -->
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-4">
       <div class="col">
@@ -606,6 +662,349 @@ import Footer from '../components/Footer.astro';
           </div>
         </div>
       </div>
+    </div>
+      </div>
+      <!-- End Rice Yield Model Tab -->
+
+      <!-- Weather Prediction Models Tab -->
+      <div class="tab-pane fade" id="weather" role="tabpanel">
+        <!-- Weather Models Header -->
+        <div class="row mb-4">
+          <div class="col-12">
+            <div class="content-card">
+              <div class="card-header">
+                <h5><i class="fas fa-cloud-sun me-2"></i>Time-Series Weather Prediction Models (6 Variables)</h5>
+              </div>
+              <div class="card-body">
+                <p class="mb-2"><strong>Model Architecture:</strong> Random Forest Regressor (6 separate models)</p>
+                <p class="mb-2"><strong>Validation Year:</strong> 2022 | <strong>Training Period:</strong> 2012-2021</p>
+                <p class="mb-0"><strong>Features:</strong> LAG1 (previous month), Seasonal (MONTH_SIN/COS), Rolling 3-month averages</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weather Variables Performance Grid -->
+        <div class="row g-4">
+          <!-- RAINFALL Model -->
+          <div class="col-lg-6">
+            <div class="content-card">
+              <div class="card-header" style="background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);">
+                <h5 class="text-white"><i class="fas fa-cloud-rain me-2"></i>RAINFALL</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">RMSE</div>
+                      <div class="diagnostic-value">87.16</div>
+                      <small>mm</small>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">MAE</div>
+                      <div class="diagnostic-value">67.52</div>
+                      <small>mm</small>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">R² Score</div>
+                      <div class="diagnostic-value text-success">0.823</div>
+                      <small>82.3% accuracy</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TMEAN Model -->
+          <div class="col-lg-6">
+            <div class="content-card">
+              <div class="card-header" style="background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);">
+                <h5 class="text-white"><i class="fas fa-temperature-half me-2"></i>TMEAN (Temperature)</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">RMSE</div>
+                      <div class="diagnostic-value">0.501</div>
+                      <small>°C</small>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">MAE</div>
+                      <div class="diagnostic-value">0.383</div>
+                      <small>°C</small>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">R² Score</div>
+                      <div class="diagnostic-value text-success">0.760</div>
+                      <small>76.0% accuracy</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TMAX Model -->
+          <div class="col-lg-6">
+            <div class="content-card">
+              <div class="card-header" style="background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);">
+                <h5 class="text-white"><i class="fas fa-temperature-high me-2"></i>TMAX (Max Temperature)</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">RMSE</div>
+                      <div class="diagnostic-value">0.569</div>
+                      <small>°C</small>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">MAE</div>
+                      <div class="diagnostic-value">0.375</div>
+                      <small>°C</small>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">R² Score</div>
+                      <div class="diagnostic-value text-success">0.784</div>
+                      <small>78.4% accuracy</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TMIN Model -->
+          <div class="col-lg-6">
+            <div class="content-card">
+              <div class="card-header" style="background: linear-gradient(135deg, #06b6d4 0%, #22d3ee 100%);">
+                <h5 class="text-white"><i class="fas fa-temperature-low me-2"></i>TMIN (Min Temperature)</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">RMSE</div>
+                      <div class="diagnostic-value">0.554</div>
+                      <small>°C</small>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">MAE</div>
+                      <div class="diagnostic-value">0.411</div>
+                      <small>°C</small>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">R² Score</div>
+                      <div class="diagnostic-value text-success">0.704</div>
+                      <small>70.4% accuracy</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RH Model -->
+          <div class="col-lg-6">
+            <div class="content-card">
+              <div class="card-header" style="background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);">
+                <h5 class="text-white"><i class="fas fa-droplet me-2"></i>RH (Relative Humidity)</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">RMSE</div>
+                      <div class="diagnostic-value">2.375</div>
+                      <small>%</small>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">MAE</div>
+                      <div class="diagnostic-value">1.931</div>
+                      <small>%</small>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">R² Score</div>
+                      <div class="diagnostic-value text-success">0.804</div>
+                      <small>80.4% accuracy</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- WIND_SPEED Model -->
+          <div class="col-lg-6">
+            <div class="content-card">
+              <div class="card-header" style="background: linear-gradient(135deg, #64748b 0%, #94a3b8 100%);">
+                <h5 class="text-white"><i class="fas fa-wind me-2"></i>WIND_SPEED</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">RMSE</div>
+                      <div class="diagnostic-value">0.218</div>
+                      <small>m/s</small>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">MAE</div>
+                      <div class="diagnostic-value">0.104</div>
+                      <small>m/s</small>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">R² Score</div>
+                      <div class="diagnostic-value text-warning">0.378</div>
+                      <small>37.8% accuracy</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overall Performance Summary -->
+        <div class="row mt-4">
+          <div class="col-12">
+            <div class="content-card">
+              <div class="card-header">
+                <h5><i class="fas fa-chart-bar me-2"></i>Overall Performance Summary</h5>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">Average R² Score</div>
+                      <div class="diagnostic-value text-success">0.709</div>
+                      <small>Across all 6 models</small>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">Best Performing</div>
+                      <div class="diagnostic-value">RAINFALL</div>
+                      <small>R² = 0.823</small>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="diagnostic-item">
+                      <div class="diagnostic-label">Training Status</div>
+                      <div class="diagnostic-value"><span class="badge bg-success">Active</span></div>
+                      <small>Ready for predictions</small>
+                    </div>
+                  </div>
+                </div>
+                <hr class="my-3">
+                <div class="alert alert-info mb-0">
+                  <i class="fas fa-info-circle me-2"></i>
+                  <strong>Note:</strong> Wind speed predictions show moderate accuracy (R² = 0.378) due to high natural variability. 
+                  Temperature and humidity models show strong performance (R² > 0.70), with rainfall achieving excellent accuracy (R² = 0.823).
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cross-Validation Results Section -->
+        <div class="row mt-4">
+          <div class="col-12">
+            <div class="content-card">
+              <div class="card-header">
+                <h5><i class="fas fa-check-double me-2"></i>Cross-Validation Analysis</h5>
+              </div>
+              <div class="card-body">
+                <p class="mb-4">
+                  <i class="fas fa-info-circle text-primary me-2"></i>
+                  <strong>Time-Series Cross-Validation</strong> evaluates model performance across multiple time periods (5 folds) 
+                  to ensure robust and consistent predictions. This provides a more reliable performance estimate than single validation.
+                </p>
+                
+                <!-- CV Metrics by Fold -->
+                <div class="mb-4">
+                  <h6 class="mb-3"><i class="fas fa-chart-line me-2"></i>Performance Across 5 Folds</h6>
+                  <img src="/models/cv_metrics_by_fold.png" alt="Cross-Validation Metrics by Fold" class="img-fluid rounded shadow-sm" style="width: 100%; max-width: 1200px;">
+                  <p class="small text-muted mt-2">
+                    Shows RMSE, MAE, and R² scores for each variable across different temporal test periods. 
+                    Consistent bars indicate stable model performance.
+                  </p>
+                </div>
+
+                <!-- CV Summary Statistics -->
+                <div class="mb-4">
+                  <h6 class="mb-3"><i class="fas fa-chart-bar me-2"></i>Summary Statistics (Mean ± Standard Deviation)</h6>
+                  <img src="/models/cv_summary_statistics.png" alt="Cross-Validation Summary Statistics" class="img-fluid rounded shadow-sm" style="width: 100%; max-width: 1200px;">
+                  <p class="small text-muted mt-2">
+                    Average performance metrics with error bars showing variability. Lower error bars indicate more reliable predictions.
+                  </p>
+                </div>
+
+                <!-- CV Stability Assessment -->
+                <div class="mb-4">
+                  <h6 class="mb-3"><i class="fas fa-balance-scale me-2"></i>Model Stability Assessment</h6>
+                  <img src="/models/cv_stability_assessment.png" alt="Model Stability Assessment" class="img-fluid rounded shadow-sm" style="width: 100%; max-width: 1000px;">
+                  <p class="small text-muted mt-2">
+                    Lower R² standard deviation indicates consistent performance across different time periods. 
+                    RH (Humidity) shows excellent stability, while RAINFALL and WIND_SPEED show higher variability.
+                  </p>
+                </div>
+
+                <!-- Key Findings -->
+                <div class="alert alert-success">
+                  <h6 class="alert-heading"><i class="fas fa-check-circle me-2"></i>Key Cross-Validation Findings</h6>
+                  <ul class="mb-0">
+                    <li><strong>RH (Humidity):</strong> R² = 0.880 ± 0.028 - Excellent and most stable predictor</li>
+                    <li><strong>Temperature Models:</strong> R² ≈ 0.79 ± 0.08 - Consistently good performance</li>
+                    <li><strong>RAINFALL:</strong> R² = 0.703 ± 0.159 - Good average but variable across years</li>
+                    <li><strong>WIND_SPEED:</strong> R² = 0.220 ± 0.392 - Limited predictability (natural variability)</li>
+                  </ul>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-2 mt-3">
+                  <button class="btn btn-sm btn-outline-primary" onclick="window.open('/docs/CROSS_VALIDATION_GUIDE.md', '_blank')">
+                    <i class="fas fa-book me-1"></i>CV Guide
+                  </button>
+                  <button class="btn btn-sm btn-outline-secondary" onclick="window.open('/models/cv_summary_report.txt', '_blank')">
+                    <i class="fas fa-file-alt me-1"></i>View Full Report
+                  </button>
+                  <button class="btn btn-sm btn-outline-success" onclick="window.open('/models/cv_timeseries_results.json', '_blank')">
+                    <i class="fas fa-download me-1"></i>Download JSON
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- End Weather Prediction Models Tab -->
     </div>
   </div>
 

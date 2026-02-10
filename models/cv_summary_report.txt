@@ -1,0 +1,42 @@
+============================================================
+TIME-SERIES CROSS-VALIDATION SUMMARY REPORT
+============================================================
+
+Generated: 2025-11-24 13:43:20
+CV Type: TimeSeriesSplit
+
+============================================================
+SUMMARY STATISTICS
+============================================================
+
+Variable     RMSE (Mean±Std)      MAE (Mean±Std)       R² (Mean±Std)       
+------------------------------------------------------------------------
+RAINFALL     106.016±38.215       82.512±28.027        0.703±0.159         
+TMEAN        0.467±0.082          0.380±0.092          0.793±0.102         
+TMAX         0.556±0.110          0.466±0.096          0.790±0.064         
+TMIN         0.542±0.044          0.424±0.067          0.777±0.081         
+RH           2.205±0.388          1.828±0.360          0.880±0.028         
+WIND_SPEED   0.077±0.138          0.048±0.089          0.220±0.392         
+
+============================================================
+STABILITY ASSESSMENT
+============================================================
+
+Variable     R² Std Dev      Assessment          
+-----------------------------------------------
+RAINFALL     0.159           Poor Stability      
+TMEAN        0.102           Moderate Stability  
+TMAX         0.064           Good Stability      
+TMIN         0.081           Good Stability      
+RH           0.028           Excellent Stability 
+WIND_SPEED   0.392           Poor Stability      
+
+============================================================
+INTERPRETATION
+============================================================
+
+• R² Score: Higher is better (>0.7 is good, >0.8 is excellent)
+• RMSE/MAE: Lower is better (measures prediction error)
+• Stability: Lower R² Std indicates consistent performance
+
+============================================================

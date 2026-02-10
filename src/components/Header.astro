@@ -41,6 +41,11 @@ const currentPath = Astro.url.pathname;
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class={`nav-link px-3 ${currentPath === '/model-evaluation' ? 'active fw-semibold' : ''}`} href="/model-evaluation">
+                            <i class="fas fa-chart-line me-1"></i>Model Evaluation
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class={`nav-link px-3 ${currentPath === '/typhoon-simulator' ? 'active fw-semibold' : ''}`} href="/typhoon-simulator">
                             <i class="fas fa-hurricane me-1"></i>Typhoon Simulator
                         </a>
@@ -98,6 +103,7 @@ const currentPath = Astro.url.pathname;
   margin: 0.2rem;
   color: rgba(255, 255, 255, 0.9) !important;
   font-weight: 500;
+  font-size: 0.875rem;
 }
 
 .navbar-nav .nav-link:hover {
