@@ -9,6 +9,9 @@ node_modules/
 venv/
 env/
 .venv/
+api/venv/
+api/env/
+api/__pycache__/
 *.pyc
 __pycache__/
 *.pyo
